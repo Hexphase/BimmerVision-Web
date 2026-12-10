@@ -47,6 +47,7 @@ function createMockEnvironment() {
 
   const calls = [];
   const s = {
+    CameraStore: require('../camera-store').CameraStore,
     console,
     setTimeout,
     clearTimeout,

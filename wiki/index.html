@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171719">
+  <meta name="description" content="Set up BimmerVision on iDrive, connect your phone, and learn how to record, play back, protect, and back up your drives.">
+  <title>BimmerVision Wiki</title>
+  <link rel="canonical" href="https://bimmervision.app/wiki/">
+  <link rel="icon" href="../assets/bimmervision.ico">
+  <link rel="stylesheet" href="../assets/ios-theme.css">
+  <link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../assets/bimmervision-wordmark.png" alt="BimmerVision home">
+      </a>
+      <a class="player-link" href="../player.html">Open web player <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap guide">
+      <nav class="contents" aria-label="Wiki topics">
+        <a class="contents-home" href="#overview">Wiki home</a>
+
+        <div class="contents-group">
+          <h2>Getting started</h2>
+          <ul>
+            <li><a href="#setup">Requirements and setup</a></li>
+          </ul>
+        </div>
+
+        <div class="contents-group contents-features">
+          <h2>Features</h2>
+          <ul>
+            <li><a href="#recording">Record with Surround View</a></li>
+            <li><a href="#playback">Watch and export recordings</a></li>
+            <li><a href="#phone">Connect a phone</a></li>
+            <li><a href="#storage">Manage USB storage</a></li>
+            <li><a href="#backup">Back up to Google Drive</a></li>
+            <li><a href="#iphone">iPhone settings and library</a></li>
+          </ul>
+        </div>
+
+        <div class="contents-group contents-support">
+          <h2><a href="#troubleshooting">Troubleshooting</a></h2>
+          <ul>
+            <li><a href="#troubleshoot-usb">USB and recording</a></li>
+            <li><a href="#troubleshoot-cameras">Camera views and telemetry</a></li>
+            <li><a href="#troubleshoot-phone">Phone connections</a></li>
+            <li><a href="#troubleshoot-backup">Google Drive backups</a></li>
+            <li><a href="#report-issue">Report a problem</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="articles">
+        <header class="docs-intro bv-ios-eye" id="overview">
+          <h1>BimmerVision Wiki</h1>
+          <p>BimmerVision uses the factory Surround View cameras on compatible BMWs to continuously record to USB. Review the footage in iDrive, on your phone, or in the web player.</p>
+          <nav class="intro-links" aria-label="Start here">
+            <a href="#setup">Install BimmerVision</a>
+            <a href="#troubleshooting">Troubleshoot a problem</a>
+          </nav>
+        </header>
+
+        <section class="feature-index" aria-labelledby="features-title">
+          <h2 id="features-title">Feature guides</h2>
+          <div class="feature-grid">
+            <a href="#recording"><strong>Record and protect clips</strong><span>Capture up to four camera views and keep important clips locked.</span></a>
+            <a href="#playback"><strong>Watch and export recordings</strong><span>Switch cameras, review available GPS and telemetry, and export video.</span></a>
+            <a href="#phone"><strong>Connect a phone</strong><span>Pair the iPhone app or open the car’s browser player.</span></a>
+            <a href="#storage"><strong>Manage USB storage</strong><span>Choose and test a flash drive, check free space, and remove it safely.</span></a>
+            <a href="#backup"><strong>Back up to Google Drive</strong><span>Use the recommended iPhone method or set up uploads from iDrive.</span></a>
+            <a href="#iphone"><strong>Use the iPhone library and settings</strong><span>Browse drives and find playback, recording, and connection settings.</span></a>
+          </div>
+        </section>
+
+        <section id="setup" aria-labelledby="setup-title">
+          <h2 id="setup-title">Requirements and setup</h2>
+          <p>The stable car app requires iDrive 7 with an MGU head unit, factory 360° Surround View, MGU Store, and a writable USB 3.0 or newer flash drive formatted as exFAT or FAT32.</p>
+          <ol>
+            <li>In MGU Store, add <code>Hexphase/BimmerVision</code> as a GitHub source. Select the <strong>Releases</strong> channel and refresh the catalog.</li>
+            <li>Install <strong>BimmerVision</strong>. MGU Store installs the matching recorder companion. If the Store prompts for an iDrive restart, park the car before restarting.</li>
+            <li>Plug the USB drive into a supported port. Open BimmerVision and select <strong>Enable recording</strong>. The app remembers this choice for future drives.</li>
+          </ol>
+          <p><a href="https://github.com/Hexphase/BimmerVision/releases/latest">Latest stable release</a> · <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#readme">iDrive 8 beta requirements</a></p>
+          <p class="note">The separate iDrive 8 beta targets x86-64 head units with factory Surround View. Live camera operation still needs verification on iDrive 8.</p>
+        </section>
+
+        <section id="recording" aria-labelledby="recording-title">
+          <h2 id="recording-title">Record and protect clips</h2>
+          <p>After you enable recording, BimmerVision remembers your preference and resumes on future drives when the cameras and USB drive are available. The car app shows <strong>Recording · Writing to USB</strong> during capture.</p>
+          <div class="shots">
+            <figure>
+              <a href="screenshots/idrive-recording.jpg"><img src="screenshots/idrive-recording.jpg" width="1600" height="600" alt="BimmerVision on iDrive showing active USB recording and a connected phone" loading="lazy"></a>
+              <figcaption>The iDrive home screen shows recording activity and available USB space.</figcaption>
+            </figure>
+          </div>
+          <h3>Camera views and driving data</h3>
+          <p>During normal driving, BimmerVision can save front, rear, left, and right views together. BMW parking and camera modes can temporarily change the available views. Compatible cars can also record GPS and telemetry such as speed, steering, turn signals, and pedal activity. <a href="#troubleshoot-cameras">Troubleshoot missing views or driving data</a>.</p>
+          <h3>Keep an important clip</h3>
+          <p>In iDrive, open <strong>Recordings</strong>, select the clip, and use <strong>Options</strong> to lock it. You can also lock recordings in the connected phone player. Pressing the horn protects the clips covering the 30 seconds before and after the honk. <a href="#storage">Learn how recording retention works</a>.</p>
+        </section>
+
+        <section id="playback" aria-labelledby="playback-title">
+          <h2 id="playback-title">Watch and export recordings</h2>
+          <h3>On iDrive</h3>
+          <p>Park and pause recording. Open <strong>Recordings</strong> and select a clip. Press the iDrive controller to play or pause, or turn it to seek in five-second steps. Tap one camera to enlarge it, then tap again to return to the grid.</p>
+          <div class="shots">
+            <figure>
+              <a href="screenshots/idrive-four-cameras.jpg"><img src="screenshots/idrive-four-cameras.jpg" width="1600" height="600" alt="Parked iDrive playback showing four recorded camera views" loading="lazy"></a>
+              <figcaption>Four-camera playback</figcaption>
+            </figure>
+            <figure>
+              <a href="screenshots/idrive-single-camera.jpg"><img src="screenshots/idrive-single-camera.jpg" width="1600" height="600" alt="Recorded front camera enlarged in the iDrive player" loading="lazy"></a>
+              <figcaption>Single-camera playback</figcaption>
+            </figure>
+          </div>
+          <h3>On the web</h3>
+          <p>Open <a href="../player.html#recordings">Recordings in the web player</a> and choose BMW, USB drive, or Google Drive. For USB, select the BimmerVision folder. Open a drive or clip to see available camera views, GPS, and telemetry. Select <strong>Export</strong> to choose the cameras and overlays you want in the video.</p>
+        </section>
+
+        <section id="phone" aria-labelledby="phone-title">
+          <h2 id="phone-title">Connect a phone</h2>
+          <h3>Pair the iPhone app</h3>
+          <ol>
+            <li>In iDrive, open <strong>Phone &amp; Transfers → Connect Phone</strong>.</li>
+            <li>Join the BMW’s Wi-Fi from your iPhone. If both devices are on the same Wi-Fi network, enable <strong>Use shared Wi-Fi</strong> in iDrive.</li>
+            <li>On the iPhone app’s BMW card, tap <strong>Scan QR Code</strong> and scan the code on the car’s display. The same option is available under <strong>Connect</strong>.</li>
+          </ol>
+          <div class="shots pairing-shots">
+            <figure>
+              <a href="screenshots/iphone-connect-options.png"><img src="screenshots/iphone-connect-options.png" width="1206" height="2622" alt="Connect to BMW in the BimmerVision iPhone app showing the Scan QR Code option"></a>
+              <figcaption>iPhone · Tap Scan QR Code.</figcaption>
+            </figure>
+          </div>
+          <p>If you’re entering the connection details manually, open <strong>Pairing details</strong> in iDrive and use the address and pairing code shown there.</p>
+
+          <h3>Check the connection</h3>
+          <p>The BMW card shows <strong>Connected</strong>. Tap <strong>Open drives</strong> to browse the car’s USB library. To reconnect later, choose <strong>Remember this BMW</strong> and confirm that the verification code matches the one shown in iDrive.</p>
+          <div class="shots pairing-shots">
+            <figure>
+              <a href="screenshots/idrive-recording.jpg"><img src="screenshots/idrive-recording.jpg" width="1600" height="600" alt="BimmerVision in iDrive showing that the phone app is connected"></a>
+              <figcaption>iDrive · BimmerVision app connected.</figcaption>
+            </figure>
+            <figure>
+              <a href="screenshots/iphone-connected.png"><img src="screenshots/iphone-connected.png" width="1206" height="2622" alt="BimmerVision iPhone app connected to BMW with Open drives and Remember this BMW actions"></a>
+              <figcaption>iPhone · Open the car’s recordings or remember this BMW.</figcaption>
+            </figure>
+          </div>
+
+          <h3>Connect in a browser</h3>
+          <p>Join the same network and scan the iDrive QR code with your phone’s camera. Keep <strong>Connect Phone</strong> open in iDrive while using the browser player.</p>
+          <p class="note">Android Auto can block the local browser connection. Use USB playback, the car’s hotspot, the phone’s hotspot, or a shared Wi-Fi network. <a href="https://github.com/Hexphase/BimmerVision#android-auto-and-local-network-access">View the Android connection steps</a>.</p>
+        </section>
+
+        <section id="storage" aria-labelledby="storage-title">
+          <h2 id="storage-title">Manage USB storage</h2>
+          <h3>Choose a flash drive</h3>
+          <ul>
+            <li><strong>Format.</strong> Use <strong>exFAT</strong> if possible. FAT32 also works when iDrive mounts it as writable. BimmerVision records to the selected USB drive.</li>
+            <li><strong>Port and speed.</strong> Use a USB 3.0 or newer drive in a vehicle USB data port. Aim for at least <strong>10 MB/s sustained writes</strong>, with the longest flush under <strong>2 seconds</strong> in the car’s speed test. The link speed displayed in USB storage is the connection rate. The speed test measures writes.</li>
+            <li><strong>Test in the car.</strong> Park, pause recording, wait for writes to finish, and select <strong>USB storage → Test Drive Speed</strong>. Keep the drive connected during the test. A pass is a short test result. Confirm it with a normal four-camera drive.</li>
+          </ul>
+          <p>BimmerVision records to USB. When free space reaches 5 GB or less, it can remove the oldest eligible completed clips. Lock important clips in <strong>Recordings</strong> or in the connected phone player to protect them from automatic cleanup. A horn press protects clips that cover the 30 seconds before and after the honk.</p>
+          <p>Before unplugging the drive, pause recording, open <strong>USB storage</strong>, and wait for <strong>Safe to remove</strong>.</p>
+          <div class="shots">
+            <figure>
+              <a href="screenshots/idrive-usb-storage.jpg"><img src="screenshots/idrive-usb-storage.jpg" width="1600" height="600" alt="iDrive USB storage screen showing free space, recording counts, and Safe to remove" loading="lazy"></a>
+              <figcaption>USB storage after recording has stopped</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="backup" aria-labelledby="backup-title">
+          <h2 id="backup-title">Back up to Google Drive</h2>
+          <p class="note"><strong>We recommend backing up from the BimmerVision iPhone app.</strong> It copies recordings from the BMW to the iPhone first, so the phone can finish uploading after it leaves the car’s Wi-Fi. The iDrive uploader can be slow and unreliable for large recordings. It needs the head unit awake and on Wi-Fi throughout each active upload, and the car can go to sleep or lose Wi-Fi before the file finishes.</p>
+          <div class="shots pairing-shots">
+            <figure>
+              <a href="screenshots/idrive-remote-backup.jpg"><img src="screenshots/idrive-remote-backup.jpg" width="1600" height="600" alt="iDrive Remote Backup menu showing car setup, status, and automatic Wi-Fi upload options"></a>
+              <figcaption>iDrive 7 · BimmerVision <a href="https://github.com/Hexphase/BimmerVision/releases/tag/v0.2.140">0.2.140</a> with recorder 0.2.121.</figcaption>
+            </figure>
+            <figure>
+              <a href="screenshots/iphone-remote-backup.png"><img class="backup-app-shot" src="screenshots/iphone-remote-backup.png" width="1206" height="2622" alt="BimmerVision iPhone Remote Backup screen with the backup queue and Continue with Google"></a>
+              <figcaption>iPhone app · Remote Backup in 0.1.0 (build 36).</figcaption>
+            </figure>
+          </div>
+
+          <h3 id="backup-iphone">Back up from the iPhone app</h3>
+          <ol>
+            <li>Open <strong>Remote Backup</strong> from the iPhone app’s home screen or from <strong>Settings → Mobile App Settings</strong>. Choose <strong>Continue with Google</strong>.</li>
+            <li><a href="#phone">Connect the iPhone to the BMW</a>. To queue protected recordings, tap <strong>Scan BMW for locked recordings</strong> in Remote Backup. To choose individual footage, open a clip and select <strong>Back Up to Google Drive</strong>, then confirm <strong>Use this phone’s internet connection for backup</strong>.</li>
+            <li>Keep the phone connected to the BMW while it copies the originals. If internet is unavailable, the app can keep the copies <strong>On This iPhone</strong> so the upload can finish later. Phone uploads use the iPhone’s internet connection and may use cellular data.</li>
+          </ol>
+          <p>Google sign-in enables automatic backup of locked BMW recordings by default. You can change it in <strong>Mobile App Settings</strong>. Check the <strong>Backup Queue</strong> before leaving the car so you know whether the phone has finished copying the clips you need.</p>
+
+          <h3 id="backup-idrive">Back up directly from iDrive</h3>
+          <ol>
+            <li>Connect the BMW to Wi-Fi through <strong>MGU Store</strong>. In BimmerVision, open <strong>Remote Backup → Set up iDrive backup</strong> and follow the Google sign-in instructions.</li>
+            <li>Turn on <strong>Auto Upload on Wi-Fi</strong>. For smaller queues, enable <strong>Only Backup Locked Drives and Horn Clips</strong> to prioritize protected footage.</li>
+            <li>Check <strong>iDrive backup status</strong> while the car is awake and on strong Wi-Fi. Car uploads pause while a phone viewer is connected. Unfinished uploads can resume when the car wakes, the USB drive is available, and eligible Wi-Fi returns.</li>
+          </ol>
+          <p>Car uploads use Wi-Fi only. Both methods upload originals to your own Google Drive. Backup keeps the USB original subject to normal USB retention. <a href="../privacy.html">Read how BimmerVision handles recordings and backup data</a>.</p>
+        </section>
+
+        <section id="iphone" aria-labelledby="iphone-title">
+          <h2 id="iphone-title">iPhone settings and library</h2>
+          <p>Use <strong>Drives</strong> to browse trips by date or jump to locked recordings. Under <strong>Settings</strong>, open <strong>Mobile App Settings</strong> for playback and backup preferences or <strong>iDrive App Settings</strong> for supported recording and connection controls when paired.</p>
+          <div class="shots phone-shots">
+            <figure>
+              <a href="screenshots/iphone-drives.png"><img src="screenshots/iphone-drives.png" width="1206" height="2622" alt="iPhone Drives library with recordings grouped by date and a Locked Recordings shortcut" loading="lazy"></a>
+              <figcaption>Drives</figcaption>
+            </figure>
+            <figure>
+              <a href="screenshots/iphone-mobile-settings.png"><img src="screenshots/iphone-mobile-settings.png" width="1206" height="2622" alt="Mobile App Settings on iPhone with saved BMWs, backup options, and playback preferences" loading="lazy"></a>
+              <figcaption>Mobile App Settings</figcaption>
+            </figure>
+            <figure>
+              <a href="screenshots/iphone-car-settings.png"><img src="screenshots/iphone-car-settings.png" width="1206" height="2622" alt="iDrive App Settings on iPhone with recording and phone connection controls" loading="lazy"></a>
+              <figcaption>iDrive App Settings</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+          <h2 id="troubleshooting-title">Troubleshooting</h2>
+          <p>Find the symptom you see in iDrive, on the phone, or in the web player.</p>
+          <nav class="support-index" aria-label="Find a symptom">
+            <div>
+              <a href="#troubleshoot-usb">USB and recording</a>
+              <ul>
+                <li><a href="#usb-not-detected">iDrive cannot see the flash drive</a></li>
+                <li><a href="#recordings-missing">New recordings are missing</a></li>
+                <li><a href="#recording-drops">Video stutters or drops frames</a></li>
+              </ul>
+            </div>
+            <div>
+              <a href="#troubleshoot-cameras">Camera views and telemetry</a>
+              <ul>
+                <li><a href="#parking-view">Only one view during parking</a></li>
+                <li><a href="#camera-view-missing">Views missing on a normal drive</a></li>
+                <li><a href="#telemetry-missing">Missing GPS or driving data</a></li>
+              </ul>
+            </div>
+            <div>
+              <a href="#troubleshoot-phone">Phone connections</a>
+              <ul>
+                <li><a href="#qr-timeout">QR scan times out</a></li>
+                <li><a href="#saved-bmw-fails">Saved BMW will not reconnect</a></li>
+                <li><a href="#android-auto-connection">Android Auto blocks playback</a></li>
+              </ul>
+            </div>
+            <div>
+              <a href="#troubleshoot-backup">Google Drive backups</a>
+              <ul>
+                <li><a href="#iphone-backup-waiting">iPhone backup is waiting</a></li>
+                <li><a href="#idrive-backup-pauses">iDrive backup pauses</a></li>
+                <li><a href="#report-issue">Collect logs and report a problem</a></li>
+              </ul>
+            </div>
+          </nav>
+
+          <h3 id="troubleshoot-usb">USB and recording</h3>
+          <dl class="troubleshooting">
+            <dt id="usb-not-detected">iDrive shows “No writable USB connected”</dt>
+            <dd>
+              <ol>
+                <li>Plug the drive directly into a vehicle USB data port. Under <strong>USB storage</strong>, select the drive if iDrive detects more than one.</li>
+                <li>Try another data port. If the drive still does not appear, compare it with a known-good drive in the same port.</li>
+                <li>If a computer can read the drive, copy the footage and <code>BimmerVision-Logs</code> before repairing or reformatting it. Formatting erases all files, including locked clips.</li>
+              </ol>
+            </dd>
+
+            <dt id="recordings-missing">Recording is enabled but no new clips appear</dt>
+            <dd>Check the BimmerVision home screen for <strong>Recording · Writing to USB</strong>. If the drive is missing, marked unwritable, or almost full, resolve that first. Recordings enter the library when the clip finishes. After a short drive, park, pause recording, and reopen <strong>Recordings</strong> to check the finished clip.</dd>
+
+            <dt id="recording-drops">Video stutters, frames drop, or recording stops mid-drive</dt>
+            <dd>
+              <ol>
+                <li>Check free space and look for USB write, CPU, or memory warnings on the BimmerVision home screen.</li>
+                <li>Park, pause recording, and run <a href="#storage">Test Drive Speed</a>. If writes are slow or flushes run long, try the drive in another data port.</li>
+                <li>Compare with a known-good drive in the original port. If both drives struggle, save the logs and note any head-unit warnings.</li>
+              </ol>
+            </dd>
+
+            <dt id="usb-full">The drive is full even though cleanup is enabled</dt>
+            <dd>At 5 GB free or less, the recorder can reclaim space from eligible completed clips. Locked footage is protected from automatic cleanup. Move important footage to a computer or Google Drive before freeing space. Check that the volume has room for new clips before you resume recording.</dd>
+
+            <dt id="clip-will-not-play">iDrive will not play a clip, or the phone takes a long time to load it</dt>
+            <dd>For iDrive playback, park and pause recording. On the phone, transfers can slow down while the recorder is writing to USB. Test a completed clip while parked with recording paused, or safely remove the drive and open the same clip <a href="../player.html#recordings">directly in the web player</a>. That helps tell a playback or transfer issue from a problem in the saved file.</dd>
+          </dl>
+
+          <h3 id="troubleshoot-cameras">Missing camera views</h3>
+          <dl class="troubleshooting">
+            <dt id="parking-view">Only one view appears during a parking maneuver</dt>
+            <dd>Reversing, Parking Assistant, and Front Wide View can temporarily change the camera stream that BMW supplies. The recorder captures the available view. Four-camera recording should resume when the factory camera mode closes. Compare the affected segment with normal driving in the same clip.</dd>
+
+            <dt id="camera-view-missing">One or more views are missing throughout a normal drive</dt>
+            <dd>
+              <ol>
+                <li>Check that the BMW has factory 360° Surround View and that all camera views work in iDrive. BimmerVision requires the multi-camera system.</li>
+                <li>Close other apps that use the BMW camera stream. Record a short drive with a USB drive that passes the speed test.</li>
+                <li>Review the finished clip with the four-camera grid selected. If views are still missing, report the affected cameras and approximate time.</li>
+              </ol>
+            </dd>
+
+            <dt id="telemetry-missing">Video is present but GPS, lanes, or other telemetry is missing</dt>
+            <dd>Available data depends on the BMW’s equipment and the signals captured in the clip. Open the recording on the phone or web player to check the available overlays and route data. The iDrive player displays video only.</dd>
+          </dl>
+
+          <h3 id="troubleshoot-phone">Phone connections</h3>
+          <dl class="troubleshooting">
+            <dt id="qr-timeout">Scanning the QR code times out or the phone cannot find the car</dt>
+            <dd>
+              <ol>
+                <li>Reopen <strong>Connect Phone</strong> in iDrive and leave that screen open. Make sure the phone is on the BMW’s Wi-Fi or that both devices share a network with <strong>Use shared Wi-Fi</strong> enabled.</li>
+                <li>On iPhone, allow BimmerVision under <strong>Settings → Privacy &amp; Security → Local Network</strong>. <a href="https://support.apple.com/en-us/102229">Apple’s Local Network permission guide</a></li>
+                <li>Scan the new QR code. If the scanner is unavailable, use the address and code under <strong>Pairing details</strong>.</li>
+              </ol>
+            </dd>
+
+            <dt id="saved-bmw-fails">A saved BMW used to connect but now fails</dt>
+            <dd>Bring the car online and reopen <strong>Connect Phone</strong> before choosing the saved BMW. If the car’s network or address changed, pair again from the current QR code and verify the new code in iDrive. Background reconnect requires a remembered phone and the corresponding car setting.</dd>
+
+            <dt id="android-auto-connection">Android Auto is active and the browser player cannot reach the BMW</dt>
+            <dd>Use USB playback, join the car’s own Wi-Fi hotspot, or connect the car to your phone’s hotspot or another shared Wi-Fi network through MGU Store. For a shared network, enable <strong>Use shared Wi-Fi</strong> before scanning. Keep <strong>Connect Phone</strong> open in iDrive for browser playback. <a href="https://github.com/Hexphase/BimmerVision#android-auto-and-local-network-access">See the Android connection steps</a>.</dd>
+
+            <dt id="phone-library-empty">The phone connects but the library is empty or downloads are slow</dt>
+            <dd>Check that the correct USB drive is selected and that it contains completed clips. Try one short clip while parked with recording paused. If the phone still struggles, try playback over USB while the BMW connection is unavailable.</dd>
+          </dl>
+
+          <h3 id="troubleshoot-backup">Stalled Google Drive backups</h3>
+          <dl class="troubleshooting">
+            <dt id="iphone-backup-waiting">On iPhone, the queue is waiting or a clip has not reached Google Drive</dt>
+            <dd>Check that the original finished copying in <strong>Remote Backup → Backup Queue</strong>. If it is still copying, reconnect to the BMW and keep its USB drive available. If it is already on the phone, check internet access, the signed-in Google account, available iPhone storage, and free space in Google Drive.</dd>
+
+            <dt id="idrive-backup-pauses">In iDrive, backup pauses or makes little progress</dt>
+            <dd>Check <strong>iDrive backup status</strong> for the blocker. Confirm eligible Wi-Fi, an awake car, a mounted USB drive, and available Google Drive storage. If a phone viewer is connected, car uploads wait until it disconnects. The driving restriction also pauses uploads until the car is stationary. Use <a href="#backup-iphone">iPhone backup</a> for long recordings and large queues.</dd>
+          </dl>
+
+          <h3 id="report-issue">What to include in a report</h3>
+          <ul>
+            <li>BMW model and year, iDrive generation, car app and recorder versions, and the iPhone app build or browser version when applicable. Check <strong>Help/About</strong> in iDrive for the car app version, <strong>MGU Store</strong> for the installed recorder version, and <strong>Mobile App Settings → Versions</strong> on iPhone for the installed build.</li>
+            <li>Approximate date and local time, what you expected, what happened, and any status message. For missing views, name the cameras and note whether the car was reversing or using Parking Assistant.</li>
+            <li>For recording issues, include the USB model and capacity, filesystem, vehicle port, and speed test result. If available, copy and ZIP the <code>BimmerVision-Logs</code> folder next to the <code>BimmerVision</code> recordings folder before changing or formatting the drive.</li>
+            <li>For connection or backup issues, include which network and backup method you used and whether the failure occurred during copying or uploading. Leave pairing codes and QR screenshots out of public reports.</li>
+          </ul>
+          <p><a href="https://github.com/Hexphase/BimmerVision/issues/new/choose">Report an issue on GitHub</a> · <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/diagnostics#readme">iDrive Diagnostics guide</a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>BimmerVision is an independent project.</p>
+      <nav aria-label="Footer">
+        <a href="../mobile/index.html">Mobile app</a>
+        <a href="../player.html">Web player</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

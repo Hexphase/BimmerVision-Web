@@ -14,9 +14,9 @@ test('drive action clears IDs for missing, cloud, incomplete, duplicate or inval
  const b={dataset:{backupDrive:'stale',backupRecording:id},setAttribute(){}};update(b,selection,kind);assert.equal(b.disabled,true);assert.equal(b.hidden,true);assert.equal(b.dataset.backupDrive,undefined);assert.equal(b.dataset.backupRecording,undefined);
  }
 });
-test('website places entire drive backup beside overview recordings and retains per-clip actions',()=>{
- const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),app=fs.readFileSync(require.resolve('../app.js'),'utf8');
- assert.match(html,/<div class="drive-segments-box">[\s\S]*id="overviewBackupBtn"[^>]*disabled[^>]*hidden[^>]*>Send entire drive to Remote Backup<\/button>[\s\S]*id="driveSegmentsList"/);
+test('website places entire drive backup under Manage drive and retains per-clip actions',()=>{
+ const html=fs.readFileSync(require.resolve('../player.html'),'utf8'),app=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ assert.match(html,/<section id="driveManagement"[^>]*>[\s\S]*id="overviewBackupBtn"[^>]*disabled[^>]*hidden[^>]*>Send entire drive to Remote Backup<\/button>\s*<\/section>/);
  assert.doesNotMatch(html,/playbackBackupBtn|recording-backup-toolbar/);assert.match(html,/recording-backup-action\.js/);assert.match(app,/BVRecordingBackupAction\.update\(overviewBackupBtn,drive,/);assert.match(app,/Send to Remote Backup/);
  assert.match(app,/selectedDrive=null;overviewPlayBtn.disabled=true;[\s\S]*update\(overviewBackupBtn,null,/);
 });

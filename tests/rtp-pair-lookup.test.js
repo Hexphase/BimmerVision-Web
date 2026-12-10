@@ -28,7 +28,7 @@ test('player indexes arriving camera-pair metadata without revisiting parser his
   get cameraPairEvents(){throw Error('Player rescanned complete pairing history');}
   append(){callbacks.onCameraPair({rtpTimestamp:42,pair:'leftRight'});callbacks.onVideoRecord(packet(42,0));}
  }
- const sandbox={VideoDecoder:class {},module:{exports:{}},AbortController,DOMException,Map,performance:{now:()=>0},RtpH264Assembler,StreamingBvrParser:Parser,window:{BVSourceManager:{fetch:async()=>({ok:true,json:async()=>({id:'clip',startMonotonicUs:1000000,durationSeconds:1})})}},sessionStorage:{getItem:()=>null}};
+ const sandbox={VideoDecoder:class {},module:{exports:{}},require:require('node:module').createRequire(require.resolve('../player')),AbortController,DOMException,Map,performance:{now:()=>0},RtpH264Assembler,StreamingBvrParser:Parser,window:{BVSourceManager:{fetch:async()=>({ok:true,json:async()=>({id:'clip',startMonotonicUs:1000000,durationSeconds:1})})}},sessionStorage:{getItem:()=>null}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../player'),'utf8'),sandbox);
  const p=Object.create(sandbox.module.exports.BimmerVisionPlayer.prototype);
  Object.assign(p,{_clipEpoch:0,cancelLoad(){this._clipEpoch++;},_loadOperation:p=>p,_setState(){},_loadCameraMapping:()=>({}),_updateScrubber(){},_initDecoder(){},_decodeAhead(){},_hasFramesAt:()=>true,_renderFrameAtTime(){},_updateTelemetryHud(){},async _downloadRecording(url,signal,onChunk){onChunk(new Uint8Array());}});

@@ -42,6 +42,9 @@ test('write methods are denied and mapping writes stay solely in browser storage
   assert.equal((await (await source.fetch(`${endpoint}/mapping.json`)).json()).flipHalves,true);
   assert.equal((await source.fetch(`${endpoint}/mapping`,{method:'POST',body:JSON.stringify(mapping)})).status,200);
   assert.equal((await (await source.fetch(`${endpoint}/mapping.json`)).json()).flipHalves,false);
+  const advanced = {...mapping, changes: [{atUs: 0, phase0: 'leftRight', flipHalves: true}]};
+  assert.deepEqual(await (await source.fetch(`${endpoint}/mapping.json`,{method:'POST',body:JSON.stringify(advanced)})).json(), advanced);
+  assert.deepEqual(await (await source.fetch(`${endpoint}/mapping.json`)).json(), advanced);
   assert.equal(JSON.parse(await files[2].text()).flipHalves,true); assert.equal(storage.size,1);
   assert.equal((await source.fetch(`${endpoint}/mapping`,{method:'POST',body:'{}'})).status,400);
   source.close();await source.indexing;delete globalThis.localStorage;
@@ -84,5 +87,44 @@ test('imports folders named by the recording ZIP exporter and rejects mismatched
     assert.equal(source.recordingCount,id===ID?1:0);
     assert.equal((await list(source)).length,source.recordingCount);
     source.close();await source.indexing;
+  }
+});
+
+test('imports renamed recording folders using the manifest ID and still rejects duplicates', async () => {
+  const original = fixture();
+  const renamed = original.map(blob => file(blob.webkitRelativePath.replace('/'+ID+'/', '/Rec1/'), blob));
+  const source = await sourceAPI.fromFiles(renamed);
+  try {
+    assert.deepEqual((await list(source)).map(recording => recording.id), [ID]);
+  } finally {
+    source.close();
+    await source.indexing;
+  }
+  const duplicate = await sourceAPI.fromFiles([...original, ...renamed]);
+  try {
+    assert.equal(duplicate.recordingCount, 0);
+    assert.ok(duplicate.warnings.every(warning => /Duplicate recording ID/.test(warning)));
+  } finally {
+    duplicate.close();
+    await duplicate.indexing;
+  }
+});
+
+test('directory handles find renamed recordings inside renamed parent folders', async () => {
+  const {handle} = writableFixture();
+  const [, clip] = (await handle.entries().next()).value;
+  const folder = (name, children) => ({
+    name,
+    kind: 'directory',
+    async *entries() { yield* children; },
+  });
+  const drives = folder('Imported drives', [['Wednesday', folder('Wednesday', [['Renamed recording', clip]])]]);
+  const root = folder('USB', [['Imported drives', drives]]);
+  const source = await sourceAPI.fromDirectoryHandle(root);
+  try {
+    assert.deepEqual((await list(source)).map(recording => recording.id), [ID]);
+  } finally {
+    source.close();
+    await source.indexing;
   }
 });

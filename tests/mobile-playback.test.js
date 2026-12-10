@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {DriveGrouper}=require('../drive-grouper');
 function playerHarness(decoderClass, store = new Map()){
  const ctx=new Proxy({}, {get:(_,k)=>k==='measureText'?()=>({width:10}):()=>{}}),canvas={width:1280,height:960,getContext:()=>ctx};
- const sandbox={console,DOMException,AbortController,Blob,URL,sessionStorage:{getItem:()=>null},Map,setTimeout,clearTimeout,VideoDecoder:decoderClass,EncodedVideoChunk:class{constructor(options){Object.assign(this,options);}},performance:{now:()=>1000},requestAnimationFrame:()=>1,cancelAnimationFrame(){},document:{createElement:()=>canvas,getElementById:()=>null},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))},window:{}};
+ const sandbox={CameraStore:require('../camera-store').CameraStore,console,DOMException,AbortController,Blob,URL,sessionStorage:{getItem:()=>null},Map,setTimeout,clearTimeout,VideoDecoder:decoderClass,EncodedVideoChunk:class{constructor(options){Object.assign(this,options);}},performance:{now:()=>1000},requestAnimationFrame:()=>1,cancelAnimationFrame(){},document:{createElement:()=>canvas,getElementById:()=>null},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))},window:{}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../player'),'utf8')+'\nthis.Player=BimmerVisionPlayer;',sandbox);
  const p=new sandbox.Player(canvas,{});
  p._sandbox=sandbox;

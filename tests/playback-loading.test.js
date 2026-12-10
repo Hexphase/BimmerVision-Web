@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function harness(){
  let yields=0,clock=0;
- const scope={module:{exports:{}},DOMException,AbortController,performance:{now:()=>clock},setTimeout(fn,ms){if(ms===0){yields++;fn();return 0;}return setTimeout(fn,ms);},clearTimeout,sessionStorage:{getItem:()=>null},window:{},fetch:async()=>new Response(new ReadableStream({start(c){for(let i=0;i<128;i++)c.enqueue(new Uint8Array([i]));c.close();}}))};
+ const scope={module:{exports:{}},require:require('node:module').createRequire(require.resolve('../player')),DOMException,AbortController,performance:{now:()=>clock},setTimeout(fn,ms){if(ms===0){yields++;fn();return 0;}return setTimeout(fn,ms);},clearTimeout,sessionStorage:{getItem:()=>null},window:{},fetch:async()=>new Response(new ReadableStream({start(c){for(let i=0;i<128;i++)c.enqueue(new Uint8Array([i]));c.close();}}))};
  vm.runInNewContext(fs.readFileSync(require.resolve('../player'),'utf8'),scope);
  const p=Object.create(scope.module.exports.BimmerVisionPlayer.prototype),controller=new AbortController();
  Object.assign(p,{_activeStreamAbort:controller,_setState(){}});

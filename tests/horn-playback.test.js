@@ -38,7 +38,7 @@ test('export selects horn at each timestamp without changing wheel draw size, pi
 test('export waits for both wheel images to load and decode before preparing frames; failed horn keeps normal available',async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),images=[];
  class BrowserImage {constructor(){this.listeners={};this.complete=false;this.naturalWidth=0;images.push(this);}addEventListener(name,fn){this.listeners[name]=fn;}removeEventListener(name){delete this.listeners[name];}decode(){return Promise.resolve();}finish(ok){this.complete=true;this.naturalWidth=ok?512:0;this.listeners[ok?'load':'error']?.();}}
- const box={Image:BrowserImage,setTimeout,clearTimeout,Promise,module:{exports:{}}};vm.runInNewContext(fs.readFileSync(require.resolve('../exporter'),'utf8'),box);
+ const box={Image:BrowserImage,setTimeout,clearTimeout,Promise,module:{exports:{}},require:require('node:module').createRequire(require.resolve('../exporter'))};vm.runInNewContext(fs.readFileSync(require.resolve('../exporter'),'utf8'),box);
  const Exporter=box.module.exports.ClipExporter,e=new Exporter({manifest:{id:'clip'}});let ready=false;const preparing=e._prepareRecording(()=>{}).then(()=>{ready=true;});
  await Promise.resolve();assert.equal(ready,false,'a not-yet-loaded horn wheel must not silently disappear from initial export frames');
  images.find(i=>i.src==='assets/wheel-face.png').finish(true);await Promise.resolve();assert.equal(ready,false);

@@ -1,0 +1,38 @@
+/* BimmerVision iOS dark appearance, from PrecisionStyle and LibraryBackdrop. */
+:root {
+  --bv-ui-font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --bv-ui-canvas: #171719;
+  --bv-ui-panel: #212123;
+  --bv-ui-quiet: #2b2b2e;
+  --bv-ui-rule: #4c4c51;
+  --bv-ui-ink: #f6f3f0;
+  --bv-ui-muted: #c2c1c6;
+  --bv-ui-accent: #008efc;
+  --bv-ui-on-accent: #061522;
+  --bv-ui-link: #59b8ff;
+  --bv-ui-selected: #193047;
+  --bv-ui-card-radius: 12px;
+  --bv-ui-backdrop:
+    linear-gradient(180deg, transparent 27%, var(--bv-ui-canvas) 97%),
+    linear-gradient(121deg, transparent 69%, #0871c066 69% 70.1%, transparent 70.1% 71.6%, #29baff82 71.6% 72.05%, transparent 72.05%),
+    linear-gradient(180deg, #051f38, var(--bv-ui-canvas));
+}
+
+.bv-ios-eye {
+  position: relative;
+  isolation: isolate;
+}
+
+.bv-ios-eye::after {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--bv-eye-top, 0);
+  inset-inline-end: var(--bv-eye-end, 0);
+  width: var(--bv-eye-size, min(48%, 265px));
+  aspect-ratio: 634 / 428;
+  background: linear-gradient(180deg, #064278, #0b263d);
+  mask: url("home-eye.svg") center / contain no-repeat;
+  opacity: var(--bv-eye-opacity, .78);
+  pointer-events: none;
+  z-index: -1;
+}
