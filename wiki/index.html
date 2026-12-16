@@ -3,29 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171719">
+  <meta name="theme-color" content="#0b1118">
   <meta name="description" content="Set up BimmerVision on iDrive, connect your phone, and learn how to record, play back, protect, and back up your drives.">
-  <title>BimmerVision Wiki</title>
+  <title>BimmerVision Owner’s Guide</title>
   <link rel="canonical" href="https://bimmervision.app/wiki/">
   <link rel="icon" href="../assets/bimmervision.ico">
-  <link rel="stylesheet" href="../assets/ios-theme.css">
+  <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="wiki.css">
+  <script defer src="../reader.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="../index.html">
-        <img src="../assets/bimmervision-wordmark.png" alt="BimmerVision home">
-      </a>
-      <a class="player-link" href="../player.html">Open web player <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-
-  <main id="content">
-    <div class="wrap guide">
-      <nav class="contents" aria-label="Wiki topics">
-        <a class="contents-home" href="#overview">Wiki home</a>
+<body class="guide" id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="wrap">
+  <a class="logo" href="../index.html"><img src="../assets/bimmervision-wordmark.png" alt="BimmerVision home" width="880" height="127"></a>
+  <nav aria-label="Main"><a href="../wiki/index.html" aria-current="page">Owner’s guide</a><a href="../mobile/index.html">Mobile</a><a href="../index.html#support">Support</a></nav>
+  <a class="launch" href="../player.html">Open web player ↗</a>
+</div></header>
+<main class="wrap reading" id="content"><aside><details open><summary>Guide topics</summary><nav class="contents" aria-label="Guide topics">
+        <a class="contents-home" href="#overview">Guide overview</a>
 
         <div class="contents-group">
           <h2>Getting started</h2>
@@ -56,11 +51,9 @@
             <li><a href="#report-issue">Report a problem</a></li>
           </ul>
         </div>
-      </nav>
-
-      <div class="articles">
-        <header class="docs-intro bv-ios-eye" id="overview">
-          <h1>BimmerVision Wiki</h1>
+      </nav></details></aside><div class="articles">
+        <header class="docs-intro" id="overview">
+          <div class="tag">BimmerVision &nbsp; / &nbsp; Documentation</div><h1>Owner’s guide</h1>
           <p>BimmerVision uses the factory Surround View cameras on compatible BMWs to continuously record to USB. Review the footage in iDrive, on your phone, or in the web player.</p>
           <nav class="intro-links" aria-label="Start here">
             <a href="#setup">Install BimmerVision</a>
@@ -343,7 +336,7 @@
             <dd>Check <strong>iDrive backup status</strong> for the blocker. Confirm eligible Wi-Fi, an awake car, a mounted USB drive, and available Google Drive storage. If a phone viewer is connected, car uploads wait until it disconnects. The driving restriction also pauses uploads until the car is stationary. Use <a href="#backup-iphone">iPhone backup</a> for long recordings and large queues.</dd>
           </dl>
 
-          <h3 id="report-issue">What to include in a report</h3>
+          <h3 id="report-issue">What to include in a report</h3><p>For private support, email <a href="mailto:BimmerVision@ProtonMail.com">BimmerVision@ProtonMail.com</a>. Remove personal footage, location data, VINs and pairing codes before sending files.</p>
           <ul>
             <li>BMW model and year, iDrive generation, car app and recorder versions, and the iPhone app build or browser version when applicable. Check <strong>Help/About</strong> in iDrive for the car app version, <strong>MGU Store</strong> for the installed recorder version, and <strong>Mobile App Settings → Versions</strong> on iPhone for the installed build.</li>
             <li>Approximate date and local time, what you expected, what happened, and any status message. For missing views, name the cameras and note whether the car was reversing or using Parking Assistant.</li>
@@ -353,19 +346,10 @@
           <p><a href="https://github.com/Hexphase/BimmerVision/issues/new/choose">Report an issue on GitHub</a> · <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/diagnostics#readme">iDrive Diagnostics guide</a></p>
         </section>
       </div>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p>BimmerVision is an independent project.</p>
-      <nav aria-label="Footer">
-        <a href="../mobile/index.html">Mobile app</a>
-        <a href="../player.html">Web player</a>
-        <a href="../privacy.html">Privacy</a>
-        <a href="../terms.html">Terms</a>
-      </nav>
-    </div>
-  </footer>
-</body>
-</html>
+    </div></main>
+<footer><div class="wrap">
+  <div><strong>BimmerVision</strong><p>Independent software for compatible BMW vehicles.<br>Unaffiliated with BMW AG.</p></div>
+  <nav aria-label="Legal"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../license.html">Personal Use License</a></nav>
+  <div><a href="mailto:BimmerVision@ProtonMail.com">BimmerVision@ProtonMail.com</a><br><a href="https://github.com/Hexphase/BimmerVision">GitHub ↗</a> · <a href="#top">Back to top ↑</a></div>
+</div></footer>
+</body></html>

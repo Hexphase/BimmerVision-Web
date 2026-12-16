@@ -4,8 +4,8 @@ https://downloadfree3d.com/3d-models/vehicles/car/bmw-3-series-g20-2019/
 
 The source archive did not include a public license. The project owner confirmed
 permission to redistribute this asset on 2026-11-16. This asset is excluded from
-the repository code's MIT license; that permission does not relicense the original
-model under MIT.
+the BimmerVision Personal Use License. This permission does not change the
+original model’s license.
 
 All badges, plate lettering, model lettering, wheel emblems, tire lettering and
 branded brake faces were removed. There are no image textures. The road mesh

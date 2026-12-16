@@ -1,0 +1,31 @@
+.reading{display:grid;grid-template-columns:255px minmax(0,780px);gap:clamp(40px,7vw,110px);align-items:start;padding:68px 0}
+aside{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;scrollbar-width:thin;padding-bottom:8px}
+aside summary{cursor:pointer;padding:0 0 14px;color:var(--quiet)}
+.contents{border-left:1px solid var(--rule);padding:0;margin-left:1px}
+.contents a{display:block;color:var(--quiet);text-decoration:none;font-size:14px;line-height:1.36;padding:8px 10px 8px 18px;position:relative}
+.contents a:hover{color:var(--blue)}
+.contents a[aria-current]{color:var(--blue);font-weight:650;box-shadow:inset 3px 0 var(--blue);background:#e8f2fb}
+.articles{min-width:0;counter-reset:chapter}
+.articles header{padding-bottom:34px}
+.articles header p:first-of-type{font-size:clamp(19px,1.6vw,23px);line-height:1.52;color:#344b61;letter-spacing:-.015em}
+.articles header p:first-of-type a{font-size:.92em}
+.articles section{border-top:1px solid var(--rule);padding:38px 0 48px;counter-increment:chapter}
+.articles section:before{content:counter(chapter,decimal-leading-zero) "  /";display:block;color:var(--blue);font:600 14px var(--mono);margin-bottom:12px}
+.articles h2{font-size:clamp(28px,3vw,39px)}
+.articles h3{margin:36px 0 16px}
+.articles p,.articles ol,.articles ul,.intro-links{margin-top:18px}
+.articles li+li{margin-top:12px}
+.articles li::marker{color:var(--blue);font-weight:bold}
+.articles ol,.articles ul{padding-left:1.4em}
+.articles a{overflow-wrap:anywhere}
+.articles p,.articles li,.articles dd{line-height:1.72}
+.articles strong{color:#0a1826}
+.articles header:before{content:"";display:block;width:54px;height:4px;background:var(--blue);margin-bottom:22px}
+@media(max-width:900px){
+.reading{display:block;padding-top:0}
+aside{top:0;z-index:3;max-height:65vh;background:var(--paper);border-bottom:1px solid var(--rule);margin-bottom:34px;padding:0}
+aside summary{padding:16px 0}
+.contents{margin-bottom:16px}
+:target{scroll-margin-top:68px}
+}
+@media print{.mast,aside,footer,.skip{display:none}.reading{display:block;padding:0}body{font-size:11pt;background:white}.articles section{padding-block:16px}h2,h3{break-after:avoid}figure{break-inside:avoid}}

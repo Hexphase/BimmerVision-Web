@@ -6,5 +6,5 @@
     "test": "node --test tests/*.test.js",
     "sync:idrive-version": "node scripts/sync-idrive-version.js"
   },
-  "license": "MIT"
+  "license": "SEE LICENSE IN LICENSE"
 }
