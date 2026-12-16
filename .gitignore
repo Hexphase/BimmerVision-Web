@@ -7,6 +7,7 @@ coverage/
 *.bvr
 *.mp4
 !assets/dashcam-demo.mp4
+!assets/editorial/dry-drive.mp4
 *.m4v
 Library/
 recordings/

@@ -10,6 +10,7 @@
   <link rel="icon" href="assets/bimmervision.ico">
   <title>BimmerVision | Dashcam recording for BMW</title>
   <script src="landing-route.js?v=2"></script>
+  <link rel="preload" as="image" href="assets/editorial/outline.webp">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="landing.css">
 </head>
@@ -17,43 +18,48 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast"><div class="wrap">
   <a class="logo" href="index.html"><img src="assets/bimmervision-wordmark.png" alt="BimmerVision home" width="880" height="127"></a>
-  <nav aria-label="Main"><a href="wiki/index.html">Owner’s guide</a><a href="mobile/index.html">Mobile</a><a href="index.html#support">Support</a></nav>
+  <nav aria-label="Main"><a href="wiki/index.html">Owner’s guide</a><a href="mobile/index.html">Mobile</a><a href="support/index.html">Support</a></nav>
   <a class="launch" href="player.html">Open web player ↗</a>
 </div></header>
 <main id="content">
-<div class="dark"><section class="wrap hero-inner">
-  <div><div class="tag">BimmerVision &nbsp; / &nbsp; Surround View recorder</div>
-    <h1>Four cameras.<br><span>One drive.</span></h1>
-    <p>Turn your BMW’s factory Surround View cameras into a dashcam. Save recordings to USB and review all four angles alongside speed and route data.</p>
-    <div class="actions"><a class="button" href="#install">Set up your BMW ↓</a><a href="#features">Watch a sample drive</a></div>
+<section class="cover">
+  <div class="wrap"><h1>A dashcam for<br>your BMW</h1>
+  <p>Record up to four factory Surround View cameras to USB. Replay a drive in your browser and export the clip you need.</p>
+  <div class="actions"><a class="button" href="#install">Set up BimmerVision</a>
+  <a href="assets/editorial/dry-drive.mp4" id="watch"><i aria-hidden="true"></i>Watch sample drive</a></div>
   </div>
-  <figure class="diagram"><svg viewBox="0 0 560 480" role="img" aria-label="Illustration of the front, right, rear and left cameras on a vehicle">
-<defs>
- <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#019aff" stop-opacity=".86"/><stop offset="1" stop-color="#0085f7" stop-opacity=".07"/></linearGradient>
- <pattern id="lines" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#23303c" stroke-width="1"/></pattern>
-</defs>
-<rect width="560" height="480" fill="url(#lines)"/>
-<g fill="none" stroke="#455564"><circle cx="280" cy="240" r="200" stroke-dasharray="3 6"/><circle cx="280" cy="240" r="156" stroke-dasharray="1 5"/><path d="M0 240H560 M280 0V480" stroke-dasharray="6 8"/></g>
-<g transform="rotate(0 280 240)"><path fill="url(#beam)" stroke="#369ee4" stroke-width=".9" d="M280 135 l-108 -73 q108 -36 216 0 Z"/></g><g transform="rotate(180 280 240)"><path fill="url(#beam)" stroke="#369ee4" stroke-width=".9" d="M280 135 l-108 -73 q108 -36 216 0 Z"/></g><g transform="rotate(90 280 240)"><path fill="url(#beam)" stroke="#369ee4" stroke-width=".9" d="M280 193 l-132 -117 q132 -59 264 0 Z"/></g><g transform="rotate(270 280 240)"><path fill="url(#beam)" stroke="#369ee4" stroke-width=".9" d="M280 193 l-132 -117 q132 -59 264 0 Z"/></g>
-<image x="227" y="132" width="106" height="216" href="assets/sedan-topdown.png"/>
-<g fill="#d1e4f6" font-family="monospace" font-size="14" text-anchor="middle" letter-spacing="2">
-<text x="280" y="26">FRONT</text><text x="280" y="465">REAR</text><text x="44" y="231">LEFT</text><text x="516" y="231">RIGHT</text></g></svg></figure>
-</section></div>
-<section class="wrap band" id="features"><div><div class="tag">01 &nbsp; / &nbsp; Playback</div><h2>Review every angle.</h2>
-<p>Follow the front, rear and side views together. Lock a clip to protect it from routine cleanup, then export an MP4 or back up the originals to Google Drive.</p>
-<a href="player.html">Open web player ↗</a></div>
-<figure><video width="1280" height="720" controls playsinline preload="none"
-            poster="assets/dashcam-demo.jpg" aria-label="Sample BimmerVision drive with four camera views and a map">
-            <source src="assets/dashcam-demo.mp4" type="video/mp4">
-            <a href="assets/dashcam-demo.mp4">Watch the sample drive</a>
-          </video><figcaption>Sample recording &nbsp; · &nbsp; Four cameras, GPS and vehicle data</figcaption></figure></section>
-<section class="wrap band" id="install"><div><div class="tag">02 &nbsp; / &nbsp; Installation</div><h2>Set up the recorder.</h2><p>For modified BMWs with iDrive 7, MGU Store and factory 360° Surround View. A separate iDrive 8 beta is available for supported hardware.</p>
-<a href="wiki/index.html#setup">Check compatibility →</a></div>
-<ol><li>Add <strong>Hexphase/BimmerVision</strong> to MGU Store and install the matching recorder from Releases.</li><li>Connect a writable USB 3.0 or newer drive formatted as exFAT or FAT32.</li><li>While parked, open BimmerVision in iDrive and enable recording.</li></ol></section>
-<section class="wrap band"><div><div class="tag">03 &nbsp; / &nbsp; Mobile</div><h2>From car to phone.</h2><p>Connect over local Wi-Fi or open files from your USB drive in the web player. The iPhone and Android apps are in development.</p><a href="mobile/index.html#download">Check mobile availability →</a></div>
-<figure><img src="wiki/screenshots/idrive-four-cameras.jpg" width="1600" height="600" alt="Four views in the parked vehicle’s iDrive recording library" loading="lazy"><figcaption>iDrive &nbsp; · &nbsp; Review footage while parked</figcaption></figure></section>
-<section class="wrap band" id="support"><div><div class="tag">04 &nbsp; / &nbsp; Support</div><h2>Need a hand?</h2><p>For private support, email <a href="mailto:BimmerVision@ProtonMail.com">BimmerVision@ProtonMail.com</a>. Leave out footage, routes and pairing codes.</p></div><div class="links"><a href="wiki/index.html#troubleshooting">Troubleshooting guide →</a><a href="https://github.com/Hexphase/BimmerVision/releases/latest">Download for BMW ↗</a><a href="https://github.com/Hexphase/BimmerVision/issues/new/choose">Report an issue on GitHub ↗</a></div></section>
-</main>
+</section>
+<section id="features">
+  <div class="wrap"><div class="rule"><h2>From the recorder</h2><span>Select a camera to enlarge the still</span></div>
+  <div class="film"><button type="button" data-angle="0" aria-label="Enlarge front camera still"><span class="crop view0"></span><span class="corner">Front</span><span class="expand" aria-hidden="true">⤢</span></button>
+<button type="button" data-angle="1" aria-label="Enlarge rear camera still"><span class="crop view1"></span><span class="corner">Rear</span><span class="expand" aria-hidden="true">⤢</span></button>
+<button type="button" data-angle="2" aria-label="Enlarge left camera still"><span class="crop view2"></span><span class="corner">Left</span><span class="expand" aria-hidden="true">⤢</span></button>
+<button type="button" data-angle="3" aria-label="Enlarge right camera still"><span class="crop view3"></span><span class="corner">Right</span><span class="expand" aria-hidden="true">⤢</span></button>
+</div>
+  <div class="sub"><p>Switch views and follow speed and route data in the web player. Export an MP4 or save the original to Google Drive.</p><a href="player.html">Open web player ↗</a></div></div>
+</section>
+<dialog aria-labelledby="caption"><div class="bar"><strong id="caption" aria-live="polite">Sample drive</strong><form method="dialog"><button aria-label="Close preview" autofocus>✕</button></form></div>
+<div id="still" hidden><div class="crop"></div><div class="bar"><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+<video width="1276" height="844" controls playsinline preload="none"
+            poster="assets/editorial/dry-drive.jpg" aria-label="Sample BimmerVision drive with front, rear, left and right camera views">
+            <source src="assets/editorial/dry-drive.mp4" type="video/mp4">
+            <a href="assets/editorial/dry-drive.mp4">Watch the sample drive</a>
+          </video></dialog>
+<section id="install" class="wrap">
+ <div><h2>Will it work<br>in my BMW?</h2><p>Check the hardware in your car before installing the recorder. The standard BMW software alone can’t make BimmerVision recordings.</p><a href="wiki/index.html#setup">Read the installation guide →</a></div>
+ <div class="spec"><dl><dt>Head unit</dt><dd>iDrive 7 with MGU Store<br>iDrive 8 on x86-64 is in beta</dd>
+ <dt>Cameras</dt><dd>Factory 360° Surround View</dd>
+ <dt>Storage</dt><dd>USB 3.0 or newer, formatted as exFAT or FAT32</dd></dl>
+ <a href="https://github.com/Hexphase/BimmerVision/releases/latest">Download the recorder ↗</a></div>
+</section>
+<section class="mobile-link"><div class="wrap"><img width="1206" height="2622" loading="lazy" src="wiki/screenshots/iphone-drives.png" alt="Drives sorted by date in the iPhone app">
+<div><h2>Take a clip<br>with you.</h2><p>While parked, connect over Wi-Fi or open your USB drive in the browser. Native iPhone and Android apps are in development.</p><a href="mobile/index.html">See the mobile apps →</a></div></div></section>
+<section id="support" class="wrap"><h2>Owner support</h2>
+<div><a href="wiki/index.html#troubleshooting">Troubleshoot a problem →</a>
+<a href="support/index.html">Report a problem by product →</a>
+<a href="support/index.html#files">Share logs or a recording privately →</a></div>
+</section></main>
+<script src="sample.js"></script>
 <footer><div class="wrap">
   <div><strong>BimmerVision</strong><p>Independent software for compatible BMW vehicles.<br>Unaffiliated with BMW AG.</p></div>
   <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="license.html">Personal Use License</a></nav>

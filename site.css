@@ -48,3 +48,11 @@ footer a{font-size:14px;line-height:2}
 .hero-inner h1{font-size:clamp(48px,10vw,78px)}
 footer .wrap{flex-direction:column}
 }
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(assets/editorial/BarlowCondensed-SemiBold.ttf) format("truetype")}
+:root{--paper:#f6f5f1;--night:#0d0f11;--ink:#181b1d;--quiet:#495159;--rule:#d4d4cd;--blue:#005ca5}
+button:focus-visible,input:focus-visible{outline:3px solid #ed9726;outline-offset:3px}
+[hidden]{display:none!important}
+.mobile .hero h1,.articles h1{font:600 clamp(49px,6.3vw,95px)/1 Barlow,sans-serif;letter-spacing:-.018em;text-transform:uppercase}
+.mobile .hero .button{background:white;border-radius:0}
+.mobile .hero .button:hover{color:#16191c!important;background:#d8eaff}
+@media(max-width:840px){.mast .wrap{padding:12px 0 4px}.mast nav{margin-top:1px}.mast a{display:flex;align-items:center;min-height:44px}.mast nav a{font-size:14px}}

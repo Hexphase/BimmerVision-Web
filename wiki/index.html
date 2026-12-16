@@ -16,7 +16,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast"><div class="wrap">
   <a class="logo" href="../index.html"><img src="../assets/bimmervision-wordmark.png" alt="BimmerVision home" width="880" height="127"></a>
-  <nav aria-label="Main"><a href="../wiki/index.html" aria-current="page">Owner’s guide</a><a href="../mobile/index.html">Mobile</a><a href="../index.html#support">Support</a></nav>
+  <nav aria-label="Main"><a href="../wiki/index.html" aria-current="page">Owner’s guide</a><a href="../mobile/index.html">Mobile</a><a href="../support/index.html">Support</a></nav>
   <a class="launch" href="../player.html">Open web player ↗</a>
 </div></header>
 <main class="wrap reading" id="content"><aside><details open><summary>Guide topics</summary><nav class="contents" aria-label="Guide topics">
@@ -53,8 +53,13 @@
         </div>
       </nav></details></aside><div class="articles">
         <header class="docs-intro" id="overview">
-          <div class="tag">BimmerVision &nbsp; / &nbsp; Documentation</div><h1>Owner’s guide</h1>
+          <h1>Owner’s guide</h1>
           <p>BimmerVision uses the factory Surround View cameras on compatible BMWs to continuously record to USB. Review the footage in iDrive, on your phone, or in the web player.</p>
+          <div id="guide-find" hidden>
+            <label for="find">Find instructions</label>
+            <input id="find" type="search" placeholder="Try USB, pairing or missing recordings" autocomplete="off">
+            <div role="status" id="count"></div><div id="results"></div>
+          </div>
           <nav class="intro-links" aria-label="Start here">
             <a href="#setup">Install BimmerVision</a>
             <a href="#troubleshooting">Troubleshoot a problem</a>
@@ -340,10 +345,10 @@
           <ul>
             <li>BMW model and year, iDrive generation, car app and recorder versions, and the iPhone app build or browser version when applicable. Check <strong>Help/About</strong> in iDrive for the car app version, <strong>MGU Store</strong> for the installed recorder version, and <strong>Mobile App Settings → Versions</strong> on iPhone for the installed build.</li>
             <li>Approximate date and local time, what you expected, what happened, and any status message. For missing views, name the cameras and note whether the car was reversing or using Parking Assistant.</li>
-            <li>For recording issues, include the USB model and capacity, filesystem, vehicle port, and speed test result. If available, copy and ZIP the <code>BimmerVision-Logs</code> folder next to the <code>BimmerVision</code> recordings folder before changing or formatting the drive.</li>
+            <li>For recording issues, include the USB model and capacity, filesystem, vehicle port, and speed test result. If available, save a private copy of the <code>BimmerVision-Logs</code> folder next to the <code>BimmerVision</code> recordings folder before changing or formatting the drive.</li>
             <li>For connection or backup issues, include which network and backup method you used and whether the failure occurred during copying or uploading. Leave pairing codes and QR screenshots out of public reports.</li>
           </ul>
-          <p><a href="https://github.com/Hexphase/BimmerVision/issues/new/choose">Report an issue on GitHub</a> · <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/diagnostics#readme">iDrive Diagnostics guide</a></p>
+          <p><a href="../support/index.html">Choose a product and report an issue</a> · <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/diagnostics#readme">iDrive Diagnostics guide</a></p>
         </section>
       </div>
     </div></main>

@@ -14,3 +14,10 @@ code{overflow-wrap:anywhere;background:#e3ebf2;font-size:.9em}
 dt{font-weight:650;margin:24px 0 8px}
 dd{color:var(--quiet);margin:0}
 @media(max-width:600px){.feature-grid a{grid-template-columns:1fr;gap:5px}}
+#guide-find{margin-top:30px}
+#guide-find label{font-size:15px;font-weight:bold}
+#find{display:block;margin-top:6px;width:100%;border:1px solid #9aa6ac;background:white;color:var(--ink);padding:14px 12px;font:inherit;border-radius:0}
+#count{font-size:14px;color:var(--quiet)}
+#results{max-height:36vh;overflow:auto}
+#results a{display:block;padding:10px 0;border-bottom:1px solid var(--rule)}
+@media print{#guide-find{display:none}}
