@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function setup({qrStart,directoryPicker,driveClient,driveSource,handoffHash,remoteConnect,groupDrives}={}){
- const nodes={};function node(id){return nodes[id]||(nodes[id]={id,hidden:false,files:[],value:'',listeners:{},addEventListener(n,f){this.listeners[n]=f;},focus(){},click(){this.clicked=(this.clicked||0)+1;},showModal(){this.open=true;},close(){this.open=false;}});}
+ const nodes={};function node(id){return nodes[id]||(nodes[id]={id,disabled:false,hidden:false,files:[],value:'',listeners:{},addEventListener(n,f){this.listeners[n]=f;},focus(){},click(){this.clicked=(this.clicked||0)+1;},showModal(){this.open=true;},close(){this.open=false;}});}
  const windowListeners={};let load,options,paused=0,cancelled=0,closed=0;const source={kind:'usb',readOnly:true,name:'Drive',fetch:()=>{assert.equal(options.signal.aborted,false);},close(){closed++;}};
  const manager={source:null,setSource(s){if(this.source!==s)this.source?.close?.();this.source=s;this.listener?.(s);},subscribe(f){this.listener=f;}};
  const document={body:{dataset:{}},getElementById:node,querySelector:()=>node('shell'),addEventListener:(event,f)=>{load=f;}};
@@ -57,4 +57,39 @@ test('USB invalid selection offers a retry without replacing an open library',as
  assert.equal(s.node('usbScan').open,false);
  assert.equal(s.node('usbInstructions').open,true);
  assert.match(s.node('usbPickerStatus').textContent,/No complete recordings/);
+});
+test('iOS file selection accepts input before change once and resets for a retry',async()=>{
+ const s=setup(),field=s.node('usbFilesInput');
+ s.node('openUsbBtn').listeners.click();
+ field.files=[{name:'manifest.json'},{name:'capture.bvr'}];
+ await field.listeners.input();
+ assert.equal(s.manager.source,s.source);
+ const signal=s.options().signal;
+ await field.listeners.change();
+ assert.equal(s.options().signal,signal);
+ field.listeners.click();
+ await field.listeners.change();
+ assert.notEqual(s.options().signal,signal);
+});
+test('USB controls recover if Safari refuses the progress dialog',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');
+ s.node('usbScan').showModal=()=>{throw new Error('Cannot open dialog');};
+ field.files=[{}];
+ await field.listeners.change();
+ assert.equal(s.node('openUsbBtn').disabled,false);
+ assert.equal(s.node('usbInstructions').open,true);
+});
+test('missing files and cancelled folder leave the picker usable with the current library intact',async()=>{
+ const s=setup(),field=s.node('usbFilesInput');
+ const original=s.manager.source={kind:'usb'};
+ s.node('openUsbBtn').listeners.click();
+ assert.equal(s.node('resumeUsb').hidden,false);
+ s.node('usbFolderInput').listeners.cancel();
+ assert.match(s.node('usbPickerStatus').textContent,/cancelled/);
+ field.files=[{name:'capture.bvr'}];
+ await field.listeners.change();
+ assert.match(s.node('usbPickerStatus').textContent,/Missing recording files/);
+ assert.equal(s.manager.source,original);
+ assert.equal(s.node('usbInstructions').open,true);
+ assert.equal(s.node('openUsbBtn').disabled,false);
 });

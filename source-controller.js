@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const account=window.BVGoogleDriveAccount;
  const manager=window.BVSourceManager,screen=document.getElementById('sourceScreen'),shell=document.querySelector('.app-shell');
  const error=document.getElementById('sourceError'),progress=document.getElementById('sourceProgress'),cancel=document.getElementById('cancelSourceWork'),back=document.getElementById('returnToRecordingsBtn');
- const address=document.getElementById('carAddress'),code=document.getElementById('carCode'),folder=document.getElementById('usbFolderInput'),qrFile=document.getElementById('qrFileInput');
+ const address=document.getElementById('carAddress'),code=document.getElementById('carCode'),qrFile=document.getElementById('qrFileInput');
  const usbDialog=document.getElementById('usbInstructions'),usbOpen=document.getElementById('openUsbBtn');
  const closeUsb=()=>{if(usbDialog?.open)usbDialog.close();};
  const camera=document.getElementById('qrCameraPanel');let work=null,scanner=null,scanAbort=null,epoch=0;
@@ -77,34 +77,63 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  document.getElementById('changeSourceBtn').addEventListener('click',show);back.addEventListener('click',hide);cancel.addEventListener('click',()=>{const signingIn=!!googleBusyButton;stopWork();if(signingIn)driveStatus.textContent='Google connection cancelled. You can try again.';});
  const pickerStatus=document.getElementById('usbPickerStatus');
- folder.addEventListener('click',()=>{
-  folder.value='';
-  pickerStatus.textContent='Choose the BimmerVision folder. Large drives may take a moment to list.';
+ const fileHint='For one recording, select manifest.json and capture.bvr together in the same folder.';
+ function bindPicker(field,isFolder){
+  let receivedInput=false;
+  field.addEventListener('click',()=>{
+   receivedInput=false;
+   field.value='';
+   pickerStatus.textContent=isFolder?'If the folder doesn’t open, try Choose recording files. '+fileHint:fileHint;
+  });
+  field.addEventListener('cancel',()=>{pickerStatus.textContent='Selection cancelled. Try again or choose recording files.';});
+  function readSelection(){
+   const files=Array.from(field.files);
+   if(!files.length){pickerStatus.textContent='No files returned. '+fileHint;return;}
+   if(!isFolder&&!['manifest.json','capture.bvr'].every(name=>files.some(file=>file.name===name))){
+    pickerStatus.textContent='Missing recording files. '+fileHint;
+    return;
+   }
+   return scanFiles(files);
+  }
+  // WebKit can deliver input before change. Accept the selection only once.
+  field.addEventListener('input',()=>{
+   if(receivedInput||!field.files.length)return;
+   receivedInput=true;
+   return readSelection();
+  });
+  field.addEventListener('change',()=>{if(!receivedInput)return readSelection();});
+ }
+ function resetPicker(field,isFolder){
+  const next=field.cloneNode(false);
+  field.replaceWith(next);
+  bindPicker(next,isFolder);
+ }
+ bindPicker(document.getElementById('usbFolderInput'),true);
+ bindPicker(document.getElementById('usbFilesInput'),false);
+ usbDialog.addEventListener('close',()=>{
+  resetPicker(document.getElementById('usbFolderInput'),true);
+  resetPicker(document.getElementById('usbFilesInput'),false);
  });
- folder.addEventListener('cancel',()=>{pickerStatus.textContent='No folder selected. Try selecting the BimmerVision folder directly.';});
  function cancelScan(){stopWork();usbOpen.focus();}
  scanPanel.addEventListener('cancel',event=>{event.preventDefault();cancelScan();});
  document.getElementById('cancelUsbScan').addEventListener('click',cancelScan);
  usbOpen.addEventListener('click',()=>{
-  document.getElementById('usbPickerStatus').textContent='';
+  document.getElementById('resumeUsb').hidden=manager.source?.kind!=='usb';
+  pickerStatus.textContent=fileHint;
   usbDialog.showModal();
  });
  document.getElementById('closeUsbInstructionsBtn').addEventListener('click',closeUsb);
  usbDialog.addEventListener('click',event=>{const r=usbDialog.getBoundingClientRect();if(event.target===usbDialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))closeUsb();});
- folder.addEventListener('change',async()=>{
-  if(!folder.files.length){pickerStatus.textContent='No files found. Choose a folder containing recordings.';return;}
-  const files=folder.files;
+ async function scanFiles(files){
   closeUsb();
   const job=startWork('Opening USB recordings…');
   scanCount.textContent='Checking '+files.length.toLocaleString()+' files…';
-  scanPanel.showModal();
   function watchDrive(){
    clearTimeout(scanTimer);
    scanTimer=setTimeout(()=>{
     if(job.token===epoch)retry('The drive stopped responding.');
    },60000);
   }
-  watchDrive();
   const onProgress=({phase,completed,total,found})=>{
    if(job.token!==epoch||phase==='route')return;
    watchDrive();
@@ -118,6 +147,8 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!usbDialog.open)usbDialog.showModal();
   }
   try{
+   scanPanel.showModal();
+   watchDrive();
    const source=await BVLocalSource.fromFiles(files,{signal:job.signal,onProgress});
    if(job.token!==epoch){source.close();return;}
    if(source.recordingCount===0){
@@ -128,7 +159,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    closeScan();
    chosen(source);
   }catch(e){if(job.token===epoch)retry(e.message||'Unable to read this drive.');}
- });
+ }
  function fillQr(value){const parsed=BVRemoteSource.parseInput(value);address.value=parsed.baseUrl;if(parsed.code)code.value=parsed.code;return parsed;}
  address.addEventListener('change',()=>{try{const p=BVRemoteSource.parseInput(address.value);if(p.code)code.value=p.code;}catch(_){}});
  async function connect({fragmentHandoff=false}={}){

@@ -264,11 +264,13 @@
     }
   });
   homeUsbButton.addEventListener('click', () => {
-    if (manager.source?.kind === 'usb') openLibrary();
-    else {
-      opener = homeUsbButton;
-      get('openUsbBtn').click();
-    }
+    opener = homeUsbButton;
+    backupConnection = null;
+    get('openUsbBtn').click();
+  });
+  get('resumeUsb').addEventListener('click', () => {
+    usbPicker.close();
+    openLibrary();
   });
   get('homeLatestDrive').addEventListener('click', () => {
     if (library.disabled) return;
