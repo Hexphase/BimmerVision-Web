@@ -141,6 +141,24 @@ test('iPhones and desktop-mode iPads warn about copying the library before selec
   const s=setup({navigator});
   s.node('openUsbBtn').listeners.click();
   assert.match(s.node('usbPickerStatus').textContent,/temporary storage/);
-  assert.match(s.node('usbInstructionsText').textContent,/capture.bvr/);
+  assert.match(s.node('usbInstructionsText').textContent,/root/);
  }
+});
+test('root button retries with a fresh folder picker and ignores the previous result',async()=>{
+ const s=setup();
+ s.node('openUsbBtn').listeners.click();
+ const button=s.node('usbFolderChoice');
+ button.listeners.click();
+ const first=s.node('usbFolderInput');
+ assert.equal(first.clicked,1);
+ button.listeners.click();
+ const second=s.node('usbFolderInput');
+ assert.notEqual(first,second);
+ assert.equal(second.clicked,1);
+ first.files=[{}];
+ await first.listeners.change();
+ assert.equal(s.manager.source,null);
+ second.files=[{}];
+ await second.listeners.change();
+ assert.equal(s.manager.source,s.source);
 });
