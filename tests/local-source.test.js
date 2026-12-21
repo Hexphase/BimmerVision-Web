@@ -128,3 +128,17 @@ test('directory handles find renamed recordings inside renamed parent folders', 
     await source.indexing;
   }
 });
+test('USB accepts a single recording when the picker omits folder paths', async()=>{
+ const files=fixture().map(f=>file(f.name,f));
+ const src=await sourceAPI.fromFiles(files);
+ assert.equal(src.recordingCount,1);src.close();
+});
+test('hidden trash copies cannot invalidate active USB recordings',async()=>{
+ const src=await sourceAPI.fromFiles([...fixture(),...fixture('USB/.Trashes/501')]);
+ assert.equal(src.recordingCount,1);src.close();
+});
+test('USB never combines ambiguous flat captures',async()=>{
+ const files=[...fixture(),...fixture()].map(f=>file(f.name,f));
+ const src=await sourceAPI.fromFiles(files);
+ assert.equal(src.recordingCount,0);src.close();
+});

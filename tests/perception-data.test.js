@@ -197,3 +197,29 @@ test('five seconds of overlapping observations reconstruct one partial lane acro
  assert.ok(line.points.every((p,i,points)=>p.y===1.8&&(!i||p.x>points[i-1].x)));
  assert.deepEqual(lanes.at(0,frames[0].b),[line]);
 });
+
+test('GPS uses the source clock once per fix and rejects mismatched coordinate pairs',()=>{
+ const c=new BVPerceptionCapture();
+ const packet=(atUs,t,u=t)=>{
+  const field=(value,stamp)=>({atUs:stamp,value,ageUs:atUs-stamp,valid:true,sourceValid:true});
+  return {atUs,fields:{latitude:field(39,t),longitude:field(-77,u)}};
+ };
+ const rows=[packet(1030000,1000000),packet(1100000,1000000),packet(1220000,1200000),packet(1410000,1400000,1200000)];
+ const {gps}=c.finish(rows,1000000,1,[]);
+ assert.deepEqual(gps,[[0,0,0],[.2,0,0]]);
+});
+
+test('Direct lane observations outrank predictions without changing recorded geometry',()=>{
+ const c=new BVPerceptionCapture();
+ const lane={pointSegment1:{x:0,y:1.65},baseSegment1:{angle:0,curvature:.01},
+  parametersSegment1:{curvatureChange:0,validLength:35},id:2,modelQualifier:0,existenceProbability:.9};
+ const prop={color:1,typeInfo:{type:1,markingPattern:{markingPatternInvalidFlags:252,lengthMarking:2.9}}};
+ for(const statusMeasurement of [2,4]){
+  c.accept('LaneBoundaries',{eventDataQualifier:0,laneBoundaryFront:[{...lane,statusMeasurement}],
+    laneBoundaryPropertiesFront:[prop]},statusMeasurement*10000);
+ }
+ const [a,b]=c.lanes.map(row=>row.b[0]);
+ assert.deepEqual(a.slice(0,10),b.slice(0,10));
+ assert.ok(a[10]>b[10]);
+ assert.equal(a[11],2.9);
+});

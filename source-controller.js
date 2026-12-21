@@ -15,7 +15,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  function stopScanner(){scanAbort?.abort();scanAbort=null;scanner?.();scanner=null;camera.hidden=true;}
  function clearGoogleBusy(){if(googleBusyButton){googleBusyButton.setAttribute?.('aria-busy','false');googleBusyButton.textContent=googleIdleLabel;googleBusyButton=null;}}
  function googleBusy(button,text){if(!googleBusyButton)googleIdleLabel=button.textContent||'Connect Google Drive';googleBusyButton=button;button.textContent=text;button.setAttribute?.('aria-busy','true');driveStatus.textContent=text;}
- function stopWork(){clearGoogleBusy();epoch++;work?.abort();work=null;stopScanner();buttons.forEach(b=>b.disabled=false);cancel.hidden=true;message('');}
+ let scanTimer;
+ const scanPanel=document.getElementById('usbScan'), scanCount=document.getElementById('usbScanCount');
+ function closeScan(){clearTimeout(scanTimer);if(scanPanel.open)scanPanel.close();}
+ function stopWork(){closeScan();clearGoogleBusy();epoch++;work?.abort();work=null;stopScanner();buttons.forEach(b=>b.disabled=false);cancel.hidden=true;message('');}
  function startWork(text){stopWork();work=new AbortController();buttons.forEach(b=>b.disabled=true);error.hidden=true;cancel.hidden=false;message(text);return {token:epoch,signal:work.signal};}
  function show(){closeUsb();stopWork();window.player?.pause();shell.hidden=true;shell.inert=true;screen.hidden=false;back.hidden=!manager.source;document.getElementById('openUsbBtn').focus();}
  function hide(){closeUsb();stopWork();screen.hidden=true;shell.hidden=false;shell.inert=false;const button=document.getElementById('changeSourceBtn'),menu=button.closest?.('details');(button.hidden?document.getElementById('recordingsPageTitle'):menu&&!menu.open?menu.querySelector('summary'):button).focus();}
@@ -73,7 +76,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   back.hidden=true;driveStatus.textContent='Disconnected. Your Google Drive session has been removed from this page.';driveDisconnect.hidden=true;driveChange.hidden=true;
  });
  document.getElementById('changeSourceBtn').addEventListener('click',show);back.addEventListener('click',hide);cancel.addEventListener('click',()=>{const signingIn=!!googleBusyButton;stopWork();if(signingIn)driveStatus.textContent='Google connection cancelled. You can try again.';});
- folder.addEventListener('click',()=>{folder.value='';});
+ const pickerStatus=document.getElementById('usbPickerStatus');
+ folder.addEventListener('click',()=>{
+  folder.value='';
+  pickerStatus.textContent='Choose the BimmerVision folder. Large drives may take a moment to list.';
+ });
+ folder.addEventListener('cancel',()=>{pickerStatus.textContent='No folder selected. Try selecting the BimmerVision folder directly.';});
+ function cancelScan(){stopWork();usbOpen.focus();}
+ scanPanel.addEventListener('cancel',event=>{event.preventDefault();cancelScan();});
+ document.getElementById('cancelUsbScan').addEventListener('click',cancelScan);
  usbOpen.addEventListener('click',()=>{
   document.getElementById('usbPickerStatus').textContent='';
   usbDialog.showModal();
@@ -81,9 +92,42 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('closeUsbInstructionsBtn').addEventListener('click',closeUsb);
  usbDialog.addEventListener('click',event=>{const r=usbDialog.getBoundingClientRect();if(event.target===usbDialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))closeUsb();});
  folder.addEventListener('change',async()=>{
-  if(!folder.files.length)return;closeUsb();const job=startWork('Opening USB recordings…');
-  try{const source=await BVLocalSource.fromFiles(folder.files,{signal:job.signal});if(job.token!==epoch){source.close();return;}chosen(source);}
-  catch(e){if(job.token===epoch&&e.name!=='AbortError'){stopWork();failure(e);}}
+  if(!folder.files.length){pickerStatus.textContent='No files found. Choose a folder containing recordings.';return;}
+  const files=folder.files;
+  closeUsb();
+  const job=startWork('Opening USB recordings…');
+  scanCount.textContent='Checking '+files.length.toLocaleString()+' files…';
+  scanPanel.showModal();
+  function watchDrive(){
+   clearTimeout(scanTimer);
+   scanTimer=setTimeout(()=>{
+    if(job.token===epoch)retry('The drive stopped responding.');
+   },60000);
+  }
+  watchDrive();
+  const onProgress=({phase,completed,total,found})=>{
+   if(job.token!==epoch||phase==='route')return;
+   watchDrive();
+   scanCount.textContent=phase==='catalog'
+    ? 'Checked '+completed+' of '+total+' folders · '+found+' found'
+    : 'Checked '+completed+' of '+total+' files';
+  };
+  function retry(reason){
+   stopWork();
+   pickerStatus.textContent=reason.replace(/\.?$/,'.')+' Check the drive connection and choose the BimmerVision folder or a single recording folder.';
+   if(!usbDialog.open)usbDialog.showModal();
+  }
+  try{
+   const source=await BVLocalSource.fromFiles(files,{signal:job.signal,onProgress});
+   if(job.token!==epoch){source.close();return;}
+   if(source.recordingCount===0){
+    source.close();
+    retry(source.warnings[0]?.replace(/^[^:]+: /,'')||'No complete recordings found.');
+    return;
+   }
+   closeScan();
+   chosen(source);
+  }catch(e){if(job.token===epoch)retry(e.message||'Unable to read this drive.');}
  });
  function fillQr(value){const parsed=BVRemoteSource.parseInput(value);address.value=parsed.baseUrl;if(parsed.code)code.value=parsed.code;return parsed;}
  address.addEventListener('change',()=>{try{const p=BVRemoteSource.parseInput(address.value);if(p.code)code.value=p.code;}catch(_){}});

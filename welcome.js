@@ -334,7 +334,7 @@
     },
     get googleAccountOnly() {return current === 'googleAccount';},
     sourceSelected(source) {
-      if (!sheet.open && backupConnection !== source.kind) return false;
+      if (source.kind !== 'usb' && !sheet.open && backupConnection !== source.kind) return false;
       if (backupConnection === source.kind) {
         openBackup();
       } else {

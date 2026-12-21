@@ -99,6 +99,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const player = new BimmerVisionPlayer(canvas, hudElements);
   window.player = player;
   const drivingView = new BVDrivingView(document.getElementById('drivingViewPanel'));
+  drivingView.allowGPSOnly = true;
+  function applyGaragePaint() {
+    const color = window.BVGaragePaint?.();
+    if (!Number.isInteger(color)) return;
+    drivingView.paint = color;
+    drivingView.scene?.setPaint(color);
+  }
+  applyGaragePaint();
+  window.addEventListener('bimmervision:garage-paint', applyGaragePaint);
   player.setDrivingView(drivingView);
   const exporter = new ClipExporter(player);
 
@@ -107,8 +116,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const playbackMapCanvas = document.getElementById("playbackMapCanvas");
 
   const overviewMap = new DarkOsmMap(overviewMapCanvas, { fitAll: true });
-  const playbackMap = new DarkOsmMap(playbackMapCanvas, { fitAll: false });
+  const playbackMap = new DarkOsmMap(playbackMapCanvas, { fitAll: false, theme: drivingView.theme });
   player.setLiveMap(playbackMap);
+  drivingView.streetMap=playbackMap;
 
   const driveIcon = name => {
     const paths={backup:'<path d="M7 18H6a4.5 4.5 0 0 1-.4-9 6.5 6.5 0 0 1 12.4-1 5 5 0 0 1 0 10h-1m-5 2V11m-3 3 3-3 3 3"/>',play:'<path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/>',clips:'<rect x="5" y="3" width="16" height="14" rx="2"/><path d="M17 21H5a2 2 0 0 1-2-2V7m8 0h6m-6 4h6"/>',download:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>'};
@@ -964,6 +974,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function setSpeedUnit(unit) {
     const nextUnit = unit === "km/h" ? "km/h" : "mph";
     player.setSpeedUnit(nextUnit);
+    if (drivingView.data) drivingView.setTime(drivingView.time);
     timeline.speedUnit = nextUnit;
     timeline.draw();
     const webSpeedUnit = document.getElementById('webSpeedUnit');

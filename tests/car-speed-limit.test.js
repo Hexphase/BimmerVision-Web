@@ -28,3 +28,10 @@ test('HUD uses only recorded car limits, converts their units and never substitu
  p._updateTelemetryHud();assert.equal(p.hud.speedLimit.textContent,48);
  reading={speedLimit:null,latitude:32,longitude:-95};p._updateTelemetryHud();assert.equal(p.hud.speedLimit.textContent,'—');
 });
+test('both parsers expose sign styling and passing status independently of a valid numeric limit',()=>{
+ for(const p of parsers([sign('01050006fe020001000100000000fd00',1000000),sign('000900fffe060001000100000000fd00',2000000)])){
+  const [first,second]=p.speedLimitEvents;
+  assert.equal(first.market,2);assert.equal(first.passing,5);assert.equal(first.limit,30);
+  assert.equal(second.market,undefined);assert.equal(second.passing,9);assert.equal(second.limit,null);
+ }
+});

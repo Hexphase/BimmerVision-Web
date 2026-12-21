@@ -13,16 +13,16 @@
   <link rel="stylesheet" href="style.css?v=advanced-calibration-1">
   <link rel="stylesheet" href="mobile.css?v=web-020">
   <link rel="stylesheet" href="hosted.css?v=usb-lock-prompt-1">
-  <link rel="stylesheet" href="driving-view.css?v=compact-driving-header-1">
-  <link rel="stylesheet" href="playback-layout.css?v=driving-indicators-1">
+  <link rel="stylesheet" href="driving-view.css?v=garage-44">
+  <link rel="stylesheet" href="playback-layout.css?v=garage-44">
   <link rel="stylesheet" href="recordings-layout.css?v=drive-card-actions-1">
   <link rel="stylesheet" href="homepage.css?v=usb-folder-control-1">
   <link rel="stylesheet" href="remote-backup-page.css?v=backup-workspace-1">
   <link rel="stylesheet" href="welcome.css?v=usb-lock-prompt-1">
-  <link rel="stylesheet" href="dashboard.css?v=overview-clip-touch-1">
+  <link rel="stylesheet" href="dashboard.css?v=garage-44">
   <link rel="stylesheet" href="ios-web-layout.css?v=1">
   <link rel="stylesheet" href="vehicle-profile.css">
-  <script defer src="vehicle-profile.js"></script>
+  <script defer src="vehicle-profile.js?v=garage-44"></script>
 </head>
 <body class="mobile-redesign" data-source-readonly="false" data-screen="library">
   <main id="sourceScreen" class="source-screen" aria-labelledby="sourceTitle">
@@ -296,6 +296,13 @@
         <p class="usb-instructions-privacy">Playback stays on this device. To upload clips, use Remote Backup.</p>
       </dialog>
 
+      <dialog id="usbScan" aria-labelledby="usbScanTitle" aria-describedby="usbScanCount">
+        <span class="usb-spinner" aria-hidden="true"></span>
+        <h2 id="usbScanTitle">Opening USB recordings</h2>
+        <p id="usbScanCount" role="status"></p>
+        <p>Keep your drive connected.</p>
+        <button type="button" id="cancelUsbScan">Cancel</button>
+      </dialog>
       <aside class="source-work-status" aria-label="Connection and recording status"><p id="sourceProgress" class="source-progress" role="status" aria-live="polite"></p><p id="sourceError" class="source-error" role="alert" hidden></p><div><button id="cancelSourceWork" type="button" class="source-secondary" hidden>Cancel</button><button id="returnToRecordingsBtn" type="button" class="source-secondary" hidden>Return to recordings</button></div></aside>
       <footer class="source-footer"><div class="home-footer-identity"><a id="footerAppVersion" href="https://github.com/Hexphase/BimmerVision/releases" target="_blank" rel="noopener noreferrer">BimmerVision</a></div><div><a href="https://github.com/Hexphase/BimmerVision-Web" target="_blank" rel="noopener noreferrer">About BimmerVision Web</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a></div></footer>
     </div>
@@ -594,32 +601,53 @@
                 </div>
               </section>
               <section id="drivingViewPanel" class="panel-card driving-panel" data-state="empty" aria-label="Driving visualization">
-                <div class="section-header">
-                  <span class="section-title">Driving view</span>
-                  <span class="driving-status">RECORDED</span>
-                  <button class="driving-angle" type="button" aria-label="Top Down View" aria-pressed="false">Top Down View</button>
-                </div>
                 <div class="driving-stage">
+                  <span class="driving-status" hidden></span>
+                  <div class="bv-switch" role="group" aria-label="Road reconstruction and camera">
+                    <button type="button" class="bv-standard" aria-pressed="true">Standard</button>
+                    <button type="button" class="bv-advanced" aria-pressed="false" disabled>Advanced</button>
+                    <button type="button" class="driving-angle" aria-pressed="false">Top down</button>
+                  </div>
+                  <small class="bv-map-credit" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></small>
+                  <span class="bv-mode-info" role="status" hidden></span>
                   <div class="driving-message" role="status">Open a recording to build its driving view.</div>
-                  <span class="driving-distance"></span>
-                  <div class="vehicle-indicators" role="img" aria-label="Vehicle status" hidden>
-                    <span class="gear"></span>
-                    <span class="drive-mode"></span>
-                    <svg class="low-beams" viewBox="0 0 23 18" aria-hidden="true">
-                      <path d="M12 2C25 2 25 16 12 16Q9 9 12 2ZM8 3L1 6M8 6L1 9M8 9L1 12M8 12L1 15"/>
-                    </svg>
-                    <svg class="high-beams" viewBox="0 0 23 18" aria-hidden="true">
-                      <path d="M12 2C25 2 25 16 12 16Q9 9 12 2ZM8 3H1M8 6H1M8 9H1M8 12H1"/>
-                    </svg>
+                  <div class="driving-readout">
+                    <span class="driving-distance"></span>
+                    <div class="vehicle-indicators" role="img" aria-label="Vehicle status" hidden>
+                      <span class="gear"></span>
+                      <span class="drive-mode"></span>
+                      <svg class="low-beams" viewBox="0 0 23 18" aria-hidden="true">
+                        <path d="M12 2C25 2 25 16 12 16Q9 9 12 2ZM8 3L1 6M8 6L1 9M8 9L1 12M8 12L1 15"/>
+                      </svg>
+                      <svg class="high-beams" viewBox="0 0 23 18" aria-hidden="true">
+                        <path d="M12 2C25 2 25 16 12 16Q9 9 12 2ZM8 3H1M8 6H1M8 9H1M8 12H1"/>
+                      </svg>
+                    </div>
                   </div>
                   <canvas class="driving-signs" role="img" hidden></canvas>
                 </div>
               </section>
               <section id="mapPreview" class="panel-card live-map-panel">
             <div class="section-header">
-              <span class="section-title">GPS tracking</span>
+              <span class="section-title">Map</span>
+              <details id="bv-layers" hidden>
+                <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</summary>
+                <div class="bv-layer-panel">
+                  <label><i></i>Drive map<input type="checkbox" name="drive" checked></label>
+                  <label><i></i>GPS trace<input type="checkbox" name="gps" checked></label>
+                  <select aria-label="Map background" hidden><option value="roads">Streets</option><option value="aerial">Aerial</option><option value="satellite">Satellite</option></select>
+                </div>
+              </details>
             </div>
             <div class="live-map-box">
+              <div id="bv-road-map" hidden>
+                <small class="bv-map-credit" hidden>
+                  <span data-credit="vector"><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · </span><a data-credit="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+                  <span data-credit="inventory"><a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer" rel="noreferrer" target="_blank">TIGERweb</a> · <a href="https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_2024_FullJoin_FHWA/FeatureServer/0" rel="noreferrer" target="_blank">FHWA</a></span>
+                  <a data-credit="aerial" href="https://www.usgs.gov/programs/national-geospatial-program/national-map-services" rel="noreferrer" target="_blank">USGS · NAIP</a>
+                  <a data-credit="satellite" href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noreferrer">ESA WorldCover 2021</a>
+                </small>
+              </div>
               <canvas id="playbackMapCanvas" width="320" height="200"></canvas>
             </div>
           </section>
@@ -1035,7 +1063,7 @@
   <script src="raw-zip.js?v=web-020"></script>
   <script src="recording-metadata.js?v=drive-metadata-1"></script>
   <script src="camera-store.js?v=advanced-calibration-1"></script>
-  <script src="local-source.js?v=advanced-calibration-1"></script>
+  <script src="local-source.js?v=garage-44"></script>
   <script src="remote-source.js?v=remote-backup-77"></script>
   <script src="car-handoff.js?v=backup-workspace-1"></script>
   <script src="vendor/jsQR.js?v=1"></script>
@@ -1047,21 +1075,22 @@
   <script src="google-drive-backup.js?v=drive-backup-3"></script>
   <script src="google-drive-phone.js?v=remote-backup-77"></script>
   <script src="google-drive-backup-ui.js?v=home-backup-status-1"></script>
-  <script src="welcome.js?v=ios-web-layout-1"></script>
-  <script src="source-controller.js?v=usb-lock-prompt-1"></script>
+  <script src="welcome.js?v=garage-44"></script>
+  <script src="source-controller.js?v=garage-44"></script>
   <script src="mp4-muxer.js?v=web-020"></script>
-  <script src="traffic-signs.js?v=signs-1"></script>
-  <script src="perception-data.js?v=signal-hold-1"></script>
+  <script src="traffic-signs.js?v=garage-44"></script>
+  <script src="perception-data.js?v=garage-44"></script>
   <script src="vehicle-motion.js?v=recorded-boundaries-1"></script>
-  <script src="driving-view.js?v=rear-lanes-1"></script>
-  <script src="bvr-parser.js?v=driving-indicators-1"></script>
+  <script src="advanced-controls.js?v=23"></script>
+  <script src="driving-view.js?v=garage-44"></script>
+  <script src="bvr-parser.js?v=garage-44"></script>
   <script src="rtp-h264.js?v=camera-enhancement-1"></script>
   <script src="drive-grouper.js?v=drive-metadata-1"></script>
-  <script src="dark-osm-map.js?v=local-preview-1"></script>
+  <script src="dark-osm-map.js?v=garage-44"></script>
   <script src="sedan-selector.js?v=camera-sheet-1"></script>
   <script src="drive-timeline.js?v=telemetry-card-1"></script>
   <script src="speed-limit-client.js?v=web-020"></script>
-  <script src="player.js?v=driving-indicators-1"></script>
+  <script src="player.js?v=garage-44"></script>
   <script src="exporter.js?v=advanced-calibration-1"></script>
   <script src="release-checker.js?v=web-020"></script>
   <script src="catalog-refresh.js?v=web-020"></script>
@@ -1069,7 +1098,7 @@
   <script src="playback-layout.js?v=ios-web-layout-1"></script>
   <script src="recording-navigation.js?v=workspace-1"></script>
   <script src="recording-backup-action.js?v=remote-backup-77"></script>
-  <script src="app.js?v=advanced-calibration-1"></script>
+  <script src="app.js?v=garage-44"></script>
   <script src="remote-backup-page.js?v=playback-action-cards-1"></script>
 </body>
 </html>

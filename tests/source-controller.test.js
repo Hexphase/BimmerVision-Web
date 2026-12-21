@@ -5,7 +5,7 @@ function setup({qrStart,directoryPicker,driveClient,driveSource,handoffHash,remo
  const manager={source:null,setSource(s){if(this.source!==s)this.source?.close?.();this.source=s;this.listener?.(s);},subscribe(f){this.listener=f;}};
  const document={body:{dataset:{}},getElementById:node,querySelector:()=>node('shell'),addEventListener:(event,f)=>{load=f;}};
  const window={BVGoogleDriveAccount:new(require('../google-drive-backup').DriveAccount)(),BV_GOOGLE_DRIVE_CONFIG:{clientId:'test.apps.googleusercontent.com'},showDirectoryPicker:directoryPicker,BVSourceManager:manager,player:{pause:()=>paused++,cancelLoad:()=>cancelled++},addEventListener:(n,f)=>{windowListeners[n]=f;},dispatchEvent(){}};
- const sandbox={Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
+ const sandbox={setTimeout,clearTimeout,Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
  vm.runInNewContext(fs.readFileSync(require.resolve('../source-controller'),'utf8'),sandbox);load();return {node,manager,source,window,windowListeners,options:()=>options,counts:()=>({paused,cancelled,closed})};
 }
 test('accepting a USB source leaves its cancellation signal live while showing the player',async()=>{const s=setup();s.node('usbFolderInput').files=[{}];await s.node('usbFolderInput').listeners.change();assert.equal(s.manager.source,s.source);assert.equal(s.options().signal.aborted,false);assert.equal(s.node('sourceScreen').hidden,true);assert.equal(s.node('shell').hidden,false);s.source.fetch();});
@@ -34,3 +34,27 @@ test('selected-clip handoff opens backup dialog after pairing without starting u
 test('whole-drive handoff resolves the paired library group and opens explicit drive consent only',async()=>{const id='12345678-1234-1234-1234-123456789abc',other='22345678-1234-1234-1234-123456789abc',opened=[],recordings=[{id,complete:true},{id:other,complete:true}],car={kind:'car',readOnly:false,fetch:async()=>new Response(JSON.stringify({recordings})),close(){}};const s=setup({handoffHash:'#car='+encodeURIComponent('http://192.168.1.10:8765')+'&code=12345678&backup=1&drive='+id,remoteConnect:async()=>car,groupDrives:values=>[{title:'Morning drive',segments:values.map(clip=>({clip}))}]});s.window.BVGoogleDriveBackupUI={openDrive:(ids,label)=>opened.push({ids:Array.from(ids),label})};await new Promise(r=>setImmediate(r));assert.deepEqual(opened,[{ids:[id,other],label:'Morning drive'}]);assert.equal(s.node('carCode').value,'');});
 test('Google source popup wait is immediate, cancellable and cannot open duplicate windows',async()=>{let finish,calls=0,closed=0;const s=setup({driveClient:{connect(){calls++;return new Promise(r=>finish=r);}},driveSource:{fromClient(){throw Error('Cancelled client must not be used');}}});const pending=s.node('connectGoogleDriveBtn').listeners.click();assert.match(s.node('connectGoogleDriveBtn').textContent,/Opening Google sign-in/);assert.match(s.node('googleDriveStatus').textContent,/Opening Google sign-in/);await s.node('connectGoogleDriveBtn').listeners.click();assert.equal(calls,1);s.node('cancelSourceWork').listeners.click();finish({close(){closed++;}});await pending;assert.equal(closed,1);assert.equal(s.node('connectGoogleDriveBtn').disabled,false);assert.equal(s.manager.source,null);});
 test('changing the Google account also shows popup feedback and restores controls after failure',async()=>{let fail;const s=setup({driveClient:{connect:()=>new Promise((resolve,reject)=>fail=reject)}});const button=s.node('changeGoogleDriveAccountBtn'),pending=button.listeners.click({currentTarget:button});assert.match(button.textContent,/Opening Google sign-in/);assert.equal(button.disabled,true);fail(Error('Google sign-in window was blocked'));await pending;assert.equal(button.disabled,false);assert.match(s.node('sourceError').textContent,/blocked/);assert.equal(s.node('sourceError').hidden,false);assert.match(s.node('googleDriveStatus').textContent,/did not finish/);});
+test('USB scan has visible progress, cancels without a late selection and can retry',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');field.files=[{}];
+ const pending=field.listeners.change();
+ assert.equal(s.node('usbScan').open,true);
+ s.options().onProgress({phase:'catalog',completed:1,total:3,found:1});
+ assert.match(s.node('usbScanCount').textContent,/1 of 3/);
+ s.node('cancelUsbScan').listeners.click();
+ await pending;
+ assert.equal(s.node('usbScan').open,false);
+ assert.equal(s.manager.source,null);
+ await field.listeners.change();
+ assert.equal(s.manager.source,s.source);
+ assert.equal(s.node('usbScan').open,false);
+});
+test('USB invalid selection offers a retry without replacing an open library',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');
+ const original=s.manager.source={kind:'drive'};
+ field.files=[{}];s.source.recordingCount=0;s.source.warnings=[];
+ await field.listeners.change();
+ assert.equal(s.manager.source,original);
+ assert.equal(s.node('usbScan').open,false);
+ assert.equal(s.node('usbInstructions').open,true);
+ assert.match(s.node('usbPickerStatus').textContent,/No complete recordings/);
+});

@@ -17,7 +17,7 @@
   function safeParts(path) {
     if (typeof path !== 'string' || path.includes('\\') || path.includes('\0')) return null;
     const parts = path.split('/');
-    return parts.length && parts.every(p => p && p !== '.' && p !== '..' && !p.endsWith('.partial') && p !== '.partials') ? parts : null;
+    return parts.length && parts.every(p => p && p !== '.' && p !== '..' && !p.startsWith('.') && !p.endsWith('.partial') && p !== '.partials') ? parts : null;
   }
   function recordingId(directory) {
     const id=directory.replace(/^BimmerVision-/i, '');
@@ -95,7 +95,7 @@
         if (!validHeader(header)) throw Error('Invalid archive header');
         recordings.set(manifest.id.toLowerCase(), {directory:group.directory, manifest, manifestFile:mf, manifestHandle:group.handles.get('manifest.json'), captureHandle:group.handles.get('capture.bvr'), capture, mappingFile: group.files.get('mapping.json'), overview: {route: [], endpoints: null, routeStatus: 'indexing'}});
       } catch (error) { warnings.push(`${group.id}: ${error.message}`); }
-      onProgress({phase: 'catalog', completed: ++count, total: candidates.length});
+      onProgress({phase: 'catalog', completed: ++count, total: candidates.length, found: recordings.size});
       if(count%20===0){await yieldUI();check(signal);}
     }
     let closed = false, lockQueue=Promise.resolve(), revision=0;
@@ -221,7 +221,17 @@
   }
   async function fromFiles(files, options = {}) {
     const entries=[];let count=0;
-    for(const file of files){check(options.signal);const path=file.webkitRelativePath||file.name;if(['manifest.json','capture.bvr','mapping.json'].includes(file.name||path.split('/').at(-1)))entries.push({path,file});if(++count%200===0)await yieldUI();}
+    for(const file of files){
+      check(options.signal);
+      // Some providers omit the parent for a single recording. Duplicate
+      // filenames remain ambiguous and are rejected during validation.
+      const path=file.webkitRelativePath?.includes('/') ? file.webkitRelativePath : 'Recording/'+file.name;
+      if(['manifest.json','capture.bvr','mapping.json'].includes(file.name||path.split('/').at(-1))) entries.push({path,file});
+      if(++count%200===0){
+        options.onProgress?.({phase:'discovery',completed:count,total:files.length});
+        await yieldUI();
+      }
+    }
     return create(entries, entries[0] && entries[0].path.split('/')[0] || 'USB recordings', options);
   }
   async function fromDirectoryHandle(handle, options = {}) {

@@ -7,7 +7,7 @@ const PlayerCameraStore = typeof module !== 'undefined' && module.exports ? requ
 
 function bvFetch(url, options) {
   options = options || {};
-  if (window.BVSourceManager) return window.BVSourceManager.fetch(url,options);
+  if (typeof window !== "undefined" && window.BVSourceManager) return window.BVSourceManager.fetch(url,options);
   var headers = Object.assign({}, options.headers || {});
   var bearer = sessionStorage.getItem("bimmervision_bearer");
   if (bearer && !headers.Authorization) headers.Authorization = "Bearer " + bearer;
@@ -188,7 +188,7 @@ class BimmerVisionPlayer {
 
   cancelLoad() {
     ++this._clipEpoch; ++this._decoderEpoch;
-    this.drivingView?.reset();
+    this.roadPreparation=null;this.playIntent=null;this.drivingView?.reset();
     this._updateInstruments({});
     this.pause();
     this._speedLimitAbort?.abort(); this._speedLimitAbort=null; this._speedLimitPending=null;
@@ -326,7 +326,7 @@ class BimmerVisionPlayer {
       while(released<assembler.accessUnits.length) assembler.accessUnits[released++].data=null;
       if (!this.accessUnits.length) throw new Error('No usable video frames in this recording.');
       this.streamComplete=true;
-      this.drivingView?.load(parser,manifest);
+      this.roadPreparation=this.drivingView?.load(parser,manifest);
       this._setState('loading','Preparing camera frames…');
       this._initDecoder(); this._decodeAhead();
       if(this.liveMap)this.liveMap.setTrack(parser.getRouteSeries(manifest.startMonotonicUs));
@@ -381,7 +381,7 @@ class BimmerVisionPlayer {
     if (!live()) throw new DOMException('Cancelled','AbortError');
     this.duration = Number.isFinite(video.duration) ? video.duration : this.duration;
     this.streamComplete = true;
-    this.drivingView?.loadSource(this.bvrUrl,manifest);
+    this.roadPreparation=this.drivingView?.loadSource(this.bvrUrl,manifest);
     if (this.liveMap) this.liveMap.setTrack(this.parser.getRouteSeries(manifest.startMonotonicUs));
     this._renderNativeFrame(); this._updateScrubber(); this._updateTelemetryHud(); this._setState('paused');
   }
@@ -451,6 +451,13 @@ class BimmerVisionPlayer {
   }
   async play({restartAtEnd=true} = {}) {
     if (this.isPlaying || !this.manifest || !this.streamComplete || this.loadError) return;
+    if(this.roadPreparation){
+      const epoch=this._clipEpoch,pending=this.roadPreparation,request={};
+      this.playIntent=request;
+      try{await pending}catch(_){} // A missing road view must not disable the cameras.
+      if(this._clipEpoch!==epoch||this.playIntent!==request||this.isPlaying||this.loadError)return;
+      this.roadPreparation=null;this.playIntent=null;
+    }
     if (restartAtEnd && this.currentTime >= this.duration-0.05) this.seek(0);
     if (this._nativeVideo) {
       try { await this._nativeVideo.play(); } catch (_) { this._setState('paused','Ready. Tap Play to start video.'); return; }
@@ -460,7 +467,7 @@ class BimmerVisionPlayer {
     this._setState('playing'); this._tick();
   }
   pause() {
-    this.isPlaying=false; this._nativeVideo?.pause();
+    this.playIntent=null;this.isPlaying=false; this._nativeVideo?.pause();
     if(this.rafId) cancelAnimationFrame(this.rafId); this.rafId=null;
     if(this.hud.playBtn) {this.hud.playBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';this.hud.playBtn.setAttribute('aria-label','Play');}
     if(this.playbackState !== 'loading' && this.playbackState !== 'error') this._setState('paused');
@@ -527,6 +534,7 @@ class BimmerVisionPlayer {
 
   setDrivingView(view) {
     this.drivingView=view;
+    view.seekReplay=t=>{this.pause();this.seek(t)};
     view.speedUnit=()=>this.speedUnit;
   }
 
