@@ -142,3 +142,11 @@ test('USB never combines ambiguous flat captures',async()=>{
  const src=await sourceAPI.fromFiles(files);
  assert.equal(src.recordingCount,0);src.close();
 });
+test('dropped recording folders read all batches without granting write access',async()=>{
+ const entries=fixture().map(blob=>({name:blob.name,isFile:true,file:ok=>ok(blob)}));
+ const dir=(name,children)=>({name,isDirectory:true,createReader(){return {readEntries(ok){ok(children.splice(0,1));}};}});
+ const src=await sourceAPI.fromDroppedFolder(dir('BimmerVision',[dir(ID,entries)]));
+ assert.equal(src.recordingCount,1);
+ assert.equal(src.canLock,false);
+ src.close();
+});

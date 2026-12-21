@@ -78,41 +78,101 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('changeSourceBtn').addEventListener('click',show);back.addEventListener('click',hide);cancel.addEventListener('click',()=>{const signingIn=!!googleBusyButton;stopWork();if(signingIn)driveStatus.textContent='Google connection cancelled. You can try again.';});
  const pickerStatus=document.getElementById('usbPickerStatus');
  const fileHint='For one recording, select manifest.json and capture.bvr together in the same folder.';
+ const recovery=document.getElementById('usbRecovery');
+ let pending=null,pollTimer;
+ function endWait(){
+  clearTimeout(pollTimer);
+  pending=null;
+  pickerStatus.removeAttribute?.('data-waiting');
+  recovery.hidden=true;
+ }
+ function checkSelection(){
+  if(!pending)return;
+  clearTimeout(pollTimer);
+  if(pending.field.files?.length||pending.directory())return pending.accept();
+  if(!pending.warned&&Date.now()-pending.started>6000){
+   pending.warned=true;
+   pickerStatus.textContent='Files hasn’t returned a selection yet. You can wait, reset the picker, or drag a recording folder here from Files.';
+  }
+  pollTimer=setTimeout(checkSelection,500);
+ }
+ window.addEventListener('focus',checkSelection);
+ function readSelection(files,isFolder){
+  endWait();
+  if(!files.length){pickerStatus.textContent='No files returned. '+fileHint;return;}
+  if(!isFolder&&!['manifest.json','capture.bvr'].every(name=>files.some(file=>file.name===name))){
+   pickerStatus.textContent='Missing recording files. '+fileHint;
+   return;
+  }
+  return scanFiles(files);
+ }
  function bindPicker(field,isFolder){
-  let receivedInput=false;
+  let accepted=false;
+  const current=()=>document.getElementById(field.id)===field;
+  function directory(){
+   const entries=field.webkitEntries;
+   return isFolder&&entries?.length===1&&entries[0].isDirectory?entries[0]:null;
+  }
+  function accept(){
+   if(accepted||!current()||(pending&&pending.field!==field))return;
+   accepted=true;
+   if(!field.files.length&&directory()){
+    endWait();
+    return scanFiles([],directory());
+   }
+   return readSelection(Array.from(field.files),isFolder);
+  }
   field.addEventListener('click',()=>{
-   receivedInput=false;
+   endWait();
+   accepted=false;
    field.value='';
-   pickerStatus.textContent=isFolder?'If the folder doesn’t open, try Choose recording files. '+fileHint:fileHint;
+   pending={field,accept,directory,started:Date.now()};
+   pickerStatus.textContent='Waiting for Files to return your selection…';
+   pickerStatus.setAttribute?.('data-waiting','');
+   recovery.hidden=false;
+   pollTimer=setTimeout(checkSelection,500);
   });
-  field.addEventListener('cancel',()=>{pickerStatus.textContent='Selection cancelled. Try again or choose recording files.';});
-  function readSelection(){
-   const files=Array.from(field.files);
-   if(!files.length){pickerStatus.textContent='No files returned. '+fileHint;return;}
-   if(!isFolder&&!['manifest.json','capture.bvr'].every(name=>files.some(file=>file.name===name))){
-    pickerStatus.textContent='Missing recording files. '+fileHint;
+  field.addEventListener('cancel',()=>{
+   if(!current()||accepted||(pending&&pending.field!==field))return;
+   if(field.files.length||directory())return accept();
+   endWait();
+   pickerStatus.textContent='Selection cancelled. Try again or choose recording files.';
+  });
+  field.addEventListener('input',()=>{if(field.files.length||directory())return accept();});
+  field.addEventListener('change',()=>{
+   if(pending?.field===field&&!field.files.length&&!directory()){
+    pickerStatus.textContent='Files returned no recordings. Wait for the drive, reset the picker or drag the folder here.';
+    pending.warned=true;
     return;
    }
-   return scanFiles(files);
-  }
-  // WebKit can deliver input before change. Accept the selection only once.
-  field.addEventListener('input',()=>{
-   if(receivedInput||!field.files.length)return;
-   receivedInput=true;
-   return readSelection();
+   return accept();
   });
-  field.addEventListener('change',()=>{if(!receivedInput)return readSelection();});
  }
- function resetPicker(field,isFolder){
-  const next=field.cloneNode(false);
-  field.replaceWith(next);
-  bindPicker(next,isFolder);
+ function resetPickers(){
+  endWait();
+  for(const id of ['usbFolderInput','usbFilesInput']){
+   const field=document.getElementById(id);
+   const next=field.cloneNode(false);
+   field.replaceWith(next);
+   bindPicker(next,id==='usbFolderInput');
+  }
  }
  bindPicker(document.getElementById('usbFolderInput'),true);
  bindPicker(document.getElementById('usbFilesInput'),false);
- usbDialog.addEventListener('close',()=>{
-  resetPicker(document.getElementById('usbFolderInput'),true);
-  resetPicker(document.getElementById('usbFilesInput'),false);
+ document.getElementById('usbReset').addEventListener('click',()=>{
+  resetPickers();
+  pickerStatus.textContent='Picker reset. '+fileHint;
+ });
+ usbDialog.addEventListener('close',resetPickers);
+ usbDialog.addEventListener('dragover',event=>event.preventDefault());
+ usbDialog.addEventListener('drop',event=>{
+  event.preventDefault();
+  const data=event.dataTransfer;
+  const folders=Array.from(data.items||[],item=>item.webkitGetAsEntry?.()).filter(entry=>entry?.isDirectory);
+  resetPickers();
+  if(folders.length>1){pickerStatus.textContent='Drop one BimmerVision folder at a time.';return;}
+  if(folders.length)return scanFiles([],folders[0]);
+  return readSelection(Array.from(data.files),false);
  });
  function cancelScan(){stopWork();usbOpen.focus();}
  scanPanel.addEventListener('cancel',event=>{event.preventDefault();cancelScan();});
@@ -124,10 +184,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  document.getElementById('closeUsbInstructionsBtn').addEventListener('click',closeUsb);
  usbDialog.addEventListener('click',event=>{const r=usbDialog.getBoundingClientRect();if(event.target===usbDialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))closeUsb();});
- async function scanFiles(files){
+ async function scanFiles(files,directory){
   closeUsb();
   const job=startWork('Opening USB recordings…');
-  scanCount.textContent='Checking '+files.length.toLocaleString()+' files…';
+  scanCount.textContent=directory?'Looking for recordings…':'Checking '+files.length.toLocaleString()+' files…';
   function watchDrive(){
    clearTimeout(scanTimer);
    scanTimer=setTimeout(()=>{
@@ -137,7 +197,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const onProgress=({phase,completed,total,found})=>{
    if(job.token!==epoch||phase==='route')return;
    watchDrive();
-   scanCount.textContent=phase==='catalog'
+   scanCount.textContent=total==null?'Looking for recordings…':phase==='catalog'
     ? 'Checked '+completed+' of '+total+' folders · '+found+' found'
     : 'Checked '+completed+' of '+total+' files';
   };
@@ -149,7 +209,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    scanPanel.showModal();
    watchDrive();
-   const source=await BVLocalSource.fromFiles(files,{signal:job.signal,onProgress});
+   const options={signal:job.signal,onProgress};
+   const source=await (directory?BVLocalSource.fromDroppedFolder(directory,options):BVLocalSource.fromFiles(files,options));
    if(job.token!==epoch){source.close();return;}
    if(source.recordingCount===0){
     source.close();

@@ -251,5 +251,26 @@
     await walk(handle, handle.name + '/', 0);
     return create(entries, handle.name || 'USB recordings', {...options,permissionHandle:typeof handle.requestPermission==='function'?handle:null});
   }
-  return {fromFiles, fromDirectoryHandle};
+  // A dropped FileSystemEntry has a callback API. Reuse the same directory
+  // validation and depth limits without exposing a writable handle.
+  function fromDroppedFolder(entry, options = {}) {
+    function directory(folder) {
+      return {kind:'directory', name:folder.name, async *entries() {
+        const reader=folder.createReader();
+        while (true) {
+          check(options.signal);
+          const batch=await new Promise((ok,fail)=>reader.readEntries(ok,fail));
+          if (!batch.length) return;
+          for (const child of batch) {
+            if (child.isDirectory) yield [child.name,directory(child)];
+            else if (child.isFile) yield [child.name,{
+              kind:'file', getFile:()=>new Promise((ok,fail)=>child.file(ok,fail))
+            }];
+          }
+        }
+      }};
+    }
+    return fromDirectoryHandle(directory(entry),options);
+  }
+  return {fromFiles, fromDirectoryHandle, fromDroppedFolder};
 });

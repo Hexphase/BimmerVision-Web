@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function setup({qrStart,directoryPicker,driveClient,driveSource,handoffHash,remoteConnect,groupDrives}={}){
- const nodes={};function node(id){return nodes[id]||(nodes[id]={id,disabled:false,hidden:false,files:[],value:'',listeners:{},addEventListener(n,f){this.listeners[n]=f;},focus(){},click(){this.clicked=(this.clicked||0)+1;},showModal(){this.open=true;},close(){this.open=false;}});}
+ const nodes={};function node(id){return nodes[id]||(nodes[id]={id,cloneNode(){delete nodes[id];return node(id);},replaceWith(){},disabled:false,hidden:false,files:[],value:'',listeners:{},addEventListener(n,f){this.listeners[n]=f;},focus(){},click(){this.clicked=(this.clicked||0)+1;},showModal(){this.open=true;},close(){this.open=false;}});}
  const windowListeners={};let load,options,paused=0,cancelled=0,closed=0;const source={kind:'usb',readOnly:true,name:'Drive',fetch:()=>{assert.equal(options.signal.aborted,false);},close(){closed++;}};
  const manager={source:null,setSource(s){if(this.source!==s)this.source?.close?.();this.source=s;this.listener?.(s);},subscribe(f){this.listener=f;}};
  const document={body:{dataset:{}},getElementById:node,querySelector:()=>node('shell'),addEventListener:(event,f)=>{load=f;}};
  const window={BVGoogleDriveAccount:new(require('../google-drive-backup').DriveAccount)(),BV_GOOGLE_DRIVE_CONFIG:{clientId:'test.apps.googleusercontent.com'},showDirectoryPicker:directoryPicker,BVSourceManager:manager,player:{pause:()=>paused++,cancelLoad:()=>cancelled++},addEventListener:(n,f)=>{windowListeners[n]=f;},dispatchEvent(){}};
- const sandbox={setTimeout,clearTimeout,Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
+ const sandbox={setTimeout,clearTimeout,Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromDroppedFolder:async(dir,o)=>{options=o;return source;},fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
  vm.runInNewContext(fs.readFileSync(require.resolve('../source-controller'),'utf8'),sandbox);load();return {node,manager,source,window,windowListeners,options:()=>options,counts:()=>({paused,cancelled,closed})};
 }
 test('accepting a USB source leaves its cancellation signal live while showing the player',async()=>{const s=setup();s.node('usbFolderInput').files=[{}];await s.node('usbFolderInput').listeners.change();assert.equal(s.manager.source,s.source);assert.equal(s.options().signal.aborted,false);assert.equal(s.node('sourceScreen').hidden,true);assert.equal(s.node('shell').hidden,false);s.source.fetch();});
@@ -44,6 +44,7 @@ test('USB scan has visible progress, cancels without a late selection and can re
  await pending;
  assert.equal(s.node('usbScan').open,false);
  assert.equal(s.manager.source,null);
+ field.listeners.click();
  await field.listeners.change();
  assert.equal(s.manager.source,s.source);
  assert.equal(s.node('usbScan').open,false);
@@ -92,4 +93,46 @@ test('missing files and cancelled folder leave the picker usable with the curren
  assert.equal(s.manager.source,original);
  assert.equal(s.node('usbInstructions').open,true);
  assert.equal(s.node('openUsbBtn').disabled,false);
+});
+test('Files returns a selection without input or change',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');
+ s.node('openUsbBtn').listeners.click();
+ field.listeners.click();
+ assert.match(s.node('usbPickerStatus').textContent,/Waiting/);
+ field.files=[{}];
+ await s.windowListeners.focus();
+ await Promise.resolve();
+ assert.equal(s.manager.source,s.source);
+});
+test('a silent picker can be reset and late events cannot open the previous selection',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');
+ s.node('openUsbBtn').listeners.click();
+ field.listeners.click();
+ s.node('usbReset').listeners.click();
+ assert.notEqual(s.node('usbFolderInput'),field);
+ field.files=[{}];
+ await field.listeners.change();
+ assert.equal(s.manager.source,null);
+ const next=s.node('usbFolderInput');
+ next.listeners.click();
+ next.files=[{}];
+ await next.listeners.change();
+ assert.equal(s.manager.source,s.source);
+});
+test('a directory entry alone is sufficient when the picker has no flat file list',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');
+ field.listeners.click();
+ field.webkitEntries=[{isDirectory:true}];
+ await s.windowListeners.focus();
+ assert.equal(s.manager.source,s.source);
+});
+test('an empty change can be followed by a delayed USB file list',async()=>{
+ const s=setup(),field=s.node('usbFolderInput');
+ field.listeners.click();
+ field.listeners.change();
+ assert.equal(s.node('usbRecovery').hidden,false);
+ field.files=[{}];
+ await s.windowListeners.focus();
+ assert.equal(s.manager.source,s.source);
+ assert.equal(s.node('usbRecovery').hidden,true);
 });
