@@ -78,6 +78,18 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('changeSourceBtn').addEventListener('click',show);back.addEventListener('click',hide);cancel.addEventListener('click',()=>{const signingIn=!!googleBusyButton;stopWork();if(signingIn)driveStatus.textContent='Google connection cancelled. You can try again.';});
  const pickerStatus=document.getElementById('usbPickerStatus');
  const fileHint='For one recording, select manifest.json and capture.bvr together in the same folder.';
+ const nav=window.navigator;
+ const ios=/iPhone|iPad|iPod/.test(nav?.userAgent)||(/Macintosh/.test(nav?.userAgent)&&nav.maxTouchPoints>1);
+ const storageHint='iOS copies a selected folder to temporary storage. Choosing the entire drive can take a long time or exceed free space.';
+ if(ios){
+  document.getElementById('usbInstructionsText').textContent='In Files, open BimmerVision on the USB drive. Go inside one recording folder, select both manifest.json and capture.bvr, then tap Open.';
+  const steps=document.getElementById('usbInstructionSteps');
+  if(steps.lastElementChild)steps.lastElementChild.textContent='Tap Choose recording files, then Choose Files. Browse to the drive and start with a short recording.';
+  const folderChoice=document.getElementById('usbFolderChoice'),fileChoice=document.getElementById('usbFileChoice');
+  folderChoice.before?.(fileChoice);
+  folderChoice.className='usb-folder-control usb-alternate';
+  fileChoice.className='source-primary usb-folder-control';
+ }
  const recovery=document.getElementById('usbRecovery');
  let pending=null,pollTimer;
  function endWait(){
@@ -92,7 +104,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(pending.field.files?.length||pending.directory())return pending.accept();
   if(!pending.warned&&Date.now()-pending.started>6000){
    pending.warned=true;
-   pickerStatus.textContent='Files hasn’t returned a selection yet. You can wait, reset the picker, or drag a recording folder here from Files.';
+   pickerStatus.textContent=ios
+    ? 'Still waiting for iOS. If you selected the whole drive, open a new tab and try one short recording. Resetting the picker cannot stop an iOS copy.'
+    : 'Files hasn’t returned a selection yet. You can wait, reset the picker, or drag a recording folder here from Files.';
   }
   pollTimer=setTimeout(checkSelection,500);
  }
@@ -179,7 +193,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('cancelUsbScan').addEventListener('click',cancelScan);
  usbOpen.addEventListener('click',()=>{
   document.getElementById('resumeUsb').hidden=manager.source?.kind!=='usb';
-  pickerStatus.textContent=fileHint;
+  pickerStatus.textContent=ios?storageHint:fileHint;
   usbDialog.showModal();
  });
  document.getElementById('closeUsbInstructionsBtn').addEventListener('click',closeUsb);
@@ -203,7 +217,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   function retry(reason){
    stopWork();
-   pickerStatus.textContent=reason.replace(/\.?$/,'.')+' Check the drive connection and choose the BimmerVision folder or a single recording folder.';
+   pickerStatus.textContent=reason.replace(/\.?$/,'.')+(ios?' '+fileHint:' Check the drive connection and choose the BimmerVision folder or a single recording folder.');
    if(!usbDialog.open)usbDialog.showModal();
   }
   try{

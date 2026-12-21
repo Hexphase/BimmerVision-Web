@@ -1,10 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-function setup({qrStart,directoryPicker,driveClient,driveSource,handoffHash,remoteConnect,groupDrives}={}){
+function setup({navigator,qrStart,directoryPicker,driveClient,driveSource,handoffHash,remoteConnect,groupDrives}={}){
  const nodes={};function node(id){return nodes[id]||(nodes[id]={id,cloneNode(){delete nodes[id];return node(id);},replaceWith(){},disabled:false,hidden:false,files:[],value:'',listeners:{},addEventListener(n,f){this.listeners[n]=f;},focus(){},click(){this.clicked=(this.clicked||0)+1;},showModal(){this.open=true;},close(){this.open=false;}});}
  const windowListeners={};let load,options,paused=0,cancelled=0,closed=0;const source={kind:'usb',readOnly:true,name:'Drive',fetch:()=>{assert.equal(options.signal.aborted,false);},close(){closed++;}};
  const manager={source:null,setSource(s){if(this.source!==s)this.source?.close?.();this.source=s;this.listener?.(s);},subscribe(f){this.listener=f;}};
  const document={body:{dataset:{}},getElementById:node,querySelector:()=>node('shell'),addEventListener:(event,f)=>{load=f;}};
- const window={BVGoogleDriveAccount:new(require('../google-drive-backup').DriveAccount)(),BV_GOOGLE_DRIVE_CONFIG:{clientId:'test.apps.googleusercontent.com'},showDirectoryPicker:directoryPicker,BVSourceManager:manager,player:{pause:()=>paused++,cancelLoad:()=>cancelled++},addEventListener:(n,f)=>{windowListeners[n]=f;},dispatchEvent(){}};
+ const window={navigator,BVGoogleDriveAccount:new(require('../google-drive-backup').DriveAccount)(),BV_GOOGLE_DRIVE_CONFIG:{clientId:'test.apps.googleusercontent.com'},showDirectoryPicker:directoryPicker,BVSourceManager:manager,player:{pause:()=>paused++,cancelLoad:()=>cancelled++},addEventListener:(n,f)=>{windowListeners[n]=f;},dispatchEvent(){}};
  const sandbox={setTimeout,clearTimeout,Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromDroppedFolder:async(dir,o)=>{options=o;return source;},fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
  vm.runInNewContext(fs.readFileSync(require.resolve('../source-controller'),'utf8'),sandbox);load();return {node,manager,source,window,windowListeners,options:()=>options,counts:()=>({paused,cancelled,closed})};
 }
@@ -135,4 +135,12 @@ test('an empty change can be followed by a delayed USB file list',async()=>{
  await s.windowListeners.focus();
  assert.equal(s.manager.source,s.source);
  assert.equal(s.node('usbRecovery').hidden,true);
+});
+test('iPhones and desktop-mode iPads warn about copying the library before selection',()=>{
+ for(const navigator of [{userAgent:'iPhone'},{userAgent:'Macintosh',maxTouchPoints:5}]){
+  const s=setup({navigator});
+  s.node('openUsbBtn').listeners.click();
+  assert.match(s.node('usbPickerStatus').textContent,/temporary storage/);
+  assert.match(s.node('usbInstructionsText').textContent,/capture.bvr/);
+ }
 });
