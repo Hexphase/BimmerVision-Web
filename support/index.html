@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1118">
-  <meta name="description" content="Get help with BimmerVision for Android, iOS, iDrive 7, iDrive 8 or the web. Report a problem or arrange a private file transfer.">
-  <title>BimmerVision Support</title>
+  <meta name="description" content="Troubleshoot USB write speed, iDrive restarts, missing recordings, camera views, phone pairing and backups. Get help with BimmerVision or report a problem.">
+  <title>BimmerVision Troubleshooter &amp; Owner Support</title>
   <link rel="canonical" href="https://bimmervision.app/support/">
   <link rel="icon" href="../assets/bimmervision.ico">
   <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="support.css">
+  <script defer src="troubleshooter.js"></script>
   <script defer src="support.js"></script>
 </head>
 <body class="support" id="top">
@@ -19,11 +20,302 @@
   <nav aria-label="Main"><a href="../wiki/index.html">Owner’s guide</a><a href="../mobile/index.html">Mobile</a><a href="../support/index.html" aria-current="page">Support</a></nav>
   <a class="launch" href="../player.html">Open web player ↗</a>
 </div></header>
-<main class="wrap" id="content">
-<header><h1>Owner support</h1><p><a href="../wiki/index.html#troubleshooting">Troubleshoot a problem</a> &nbsp; · &nbsp; <a href="https://github.com/Hexphase/BimmerVision/issues">Check existing issues ↗</a></p></header>
+<main id="content">
+<header class="help-cover">
+  <div class="wrap">
+    <p class="tag">Owner support</p>
+    <h1>Troubleshooter</h1>
+    <p>Find a warning, describe a symptom or learn how to use BimmerVision.</p>
+    <div class="help-search" role="search" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" enterkeyhint="search" id="symptom" aria-label="Search problems and how-to guides" aria-controls="answers" autocomplete="off" placeholder="Try “write speed” or “full boot”" maxlength="180">
+      <button type="button" id="clear-query" aria-label="Clear search" hidden>×</button>
+    </div>
+    <nav aria-label="Contact support"><a href="#public">Report a problem</a><a href="#files">Private support</a></nav>
+  </div>
+</header>
+<div class="wrap">
+<section id="troubleshooter" aria-label="Troubleshooting and how-to guides">
+  <nav id="topics" aria-label="Filter by topic" hidden>
+    <h2>Browse by topic</h2>
+    <div class="filters">
+      <button type="button" data-topic="common" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Common issues</button>
+      <button type="button" data-topic="usb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V2h8v6M6 8h12v10a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4zM11 5v1m2-1v1m-2 12h2"/></svg>USB &amp; storage</button>
+      <button type="button" data-topic="sleep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.4 9 9 0 1 0 20.5 14.5Z"/></svg>iDrive &amp; sleep</button>
+      <button type="button" data-topic="recording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>Recording &amp; cameras</button>
+      <button type="button" data-topic="phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg>Phone &amp; playback</button>
+      <button type="button" data-topic="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1-.5-10A6.5 6.5 0 0 1 19 9.5a4.5 4.5 0 0 1-1 8.5m-6 3V11m-4 4 4-4 4 4"/></svg>Remote Backup</button>
+      <button type="button" data-topic="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>Setup &amp; updates</button>
+      <button type="button" data-topic="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>All questions</button>
+    </div>
+  </nav>
+  <div class="answer-column">
+    <div class="answer-heading" hidden><h2 id="topic-title">Common issues</h2><span id="answer-count" role="status"></span></div>
+    <div id="answers">
+
+      <h3>USB &amp; storage</h3>
+      <details id="write-speed" data-topic="usb" data-rank="1" data-terms="not recommended for recording too slow for recording test drive speed USB writes are falling behind too slow video writes delayed USB writes stalled write pressure lag thumb drive flash drive cache buffering dropped video">
+        <summary>I get a write speed error while recording</summary>
+        <div class="answer">
+          <p><strong>Check the flash drive first.</strong> In our experience, a drive that can’t sustain continuous writes is the most common cause. Its fast cache can fill after a few minutes. The speed on the box may be its read speed, even if it says USB 3.0.</p>
+          <ol>
+            <li>Park, select <strong>Pause recording</strong> and wait for the current clip to finish. In BimmerVision on iDrive 7, open <strong>USB storage → Test Drive Speed</strong>. Keep the drive connected for the full 90 seconds.</li>
+            <li>Look for at least <strong>10 MB/s</strong> sustained writes, a longest flush under <strong>2 seconds (2,000 ms)</strong> and no stalls. A flush is the time the drive takes to finish saving data. A long pause can interrupt recording even with a fast average.</li>
+            <li>Try a known-good USB 3.0 or newer drive in the same data port. If the warning disappears, replace the original drive. If both struggle, try another data port and check CPU usage.</li>
+          </ol>
+          <form id="speed-check" hidden>
+            <h3>Check your speed test results</h3>
+            <div class="readings">
+              <label>Write speed (MB/s)<input id="rate" name="rate" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 14.2" required></label>
+              <div class="flush-reading">
+                <label for="flush">Longest flush</label>
+                <div>
+                  <input id="flush" name="flush" type="number" min="0" step="any" inputmode="decimal" placeholder="0.8" required>
+                  <select name="unit" id="unit" aria-label="Flush time unit"><option value="s">sec</option><option value="ms">ms</option></select>
+                </div>
+              </div>
+            </div>
+            <label class="stalls"><input type="checkbox" id="stalls" name="stalls"> The test showed stalls or “catch-up pending”</label>
+            <button type="submit">Check results</button>
+            <output for="rate flush unit stalls" aria-live="polite"></output>
+          </form>
+          <p><strong>CPU and USB delays can happen together.</strong> Catching up after a slow write can raise CPU usage. Busy third-party apps can also leave the recorder too little time to save video. See <a href="#cpu">how to tell which is happening</a>.</p>
+          <p>Turn recording back on after testing. Review a finished clip from a typical drive. A short speed test can miss a slowdown that happens later.</p>
+        </div>
+      </details>
+      <details id="startup-lag" data-topic="usb" data-terms="first 30 seconds start up brief slow USB writes delay early warning startup grace">
+        <summary>USB writes slow down just after I start the car</summary>
+        <div class="answer">
+          <p>Several apps may start together while the USB drive is getting ready. A short delay can clear as the recorder catches up.</p>
+          <p>On recent iDrive 7 builds, ordinary delays get up to 30 seconds after writing begins, then up to 10 seconds during recording. A stalled writer or a nearly full queue can trigger an earlier warning. Actual errors and dropped footage still matter.</p>
+          <p>After parking, check <strong>Recording Health → Drive health history</strong> and play the start of that drive. If there’s a gap or the warning keeps returning, <a href="#write-speed">test the USB drive</a>.</p>
+        </div>
+      </details>
+      <details id="usb-missing" data-topic="usb" data-terms="no writable USB connected waiting for USB drive disconnected reconnecting unwritable after sleep read only unrecognized not detected missing port">
+        <summary>iDrive can’t find my USB drive or it keeps disconnecting</summary>
+        <div class="answer">
+          <p>Power-only ports, loose adapters and a drive that mounts read-only after the BMW wakes can all look like a missing drive.</p>
+          <ol>
+            <li>While parked, open <strong>USB storage</strong>. If multiple drives appear, select the one with your recordings.</li>
+            <li>Pause recording and wait for <strong>Safe to Remove</strong> before unplugging. Reconnect directly to a USB data port without a hub. Try another drive in the same port.</li>
+            <li>If only the original fails, copy your clips and logs to a computer before checking its filesystem. Use exFAT or writable FAT32. Formatting erases everything, including locked recordings.</li>
+          </ol>
+          <p>If it only fails after parking, note the lock and return times and <a href="#diagnostics">save a diagnostic report</a>.</p>
+        </div>
+      </details>
+      <details id="free-space" data-topic="usb" data-terms="drive full capacity 5 GB 10 percent cleanup old files deleted missing clips loop overwrite locked">
+        <summary>My USB drive is full, or older clips disappeared</summary>
+        <div class="answer">
+          <p>Recent builds aim to keep 10% free on drives larger than 5 GB, with a minimum target of 5 GB and a maximum of 16 GB. For example, a 128 GB drive targets about 12.8 GB free.</p>
+          <p>The recorder rotates older eligible clips. It skips locked and active footage and can defer cleanup when busy. Many locked recordings can leave too little room for new ones.</p>
+          <p>Check <strong>Locked Recordings</strong>. Copy important originals elsewhere, verify they play, then remove only what you no longer need. <a href="#protect">Learn how to protect a clip.</a></p>
+        </div>
+      </details>
+      <details id="choose-usb" data-topic="usb" data-terms="recommend recommended usb flash drive thumbdrive memory stick format exfat fat32 data port safely eject remove buy">
+        <summary>Which flash drive should I use and how do I remove it?</summary>
+        <div class="answer">
+          <p>Choose a USB 3.0 or newer drive designed for sustained writes. Use exFAT where possible. Check the speed in the BMW’s data port with <a href="#write-speed">Test Drive Speed</a>. A high advertised read speed tells you little about repeated writes.</p>
+          <p>To remove it, park, select <strong>Pause recording</strong> and wait for <strong>USB storage → Safe to Remove</strong>. Let tests, transfers and deletions finish. Reconnect the drive and select <strong>Enable recording</strong> when ready.</p>
+        </div>
+      </details>
+
+      <h3>iDrive &amp; sleep</h3>
+      <details id="full-boot" data-topic="sleep" data-rank="2" data-terms="headunit head unit shuts down shutting down car 20 minutes full startup cold boot reboot restart BMW logo parked engine off recording sleep timer shutdown">
+        <summary>iDrive fully boots when I get back in the car</summary>
+        <div class="answer">
+          <p><strong>Seeing the BMW startup screen after 20 minutes or more away?</strong> On some BMWs, continued recording can conflict with the car’s parked power settings. If the head unit shuts down instead of going into standby, it has to start from scratch when you return.</p>
+          <ol>
+            <li>In the iDrive 7 app, open <strong>BimmerVision → Help/About</strong> and enable <strong>Sleep 5 min after engine off</strong>. Leave recording enabled.</li>
+            <li>Park, switch off and lock the car as usual. The recorder needs five continuous minutes of valid Park, zero speed and vehicle-off signals. It then finishes the clip and pauses recording, giving the BMW a chance to enter standby normally.</li>
+            <li>Return after your usual parking interval. Check whether iDrive resumes normally and whether recording restarts when the car is ready to drive. Unlocking alone may leave recording asleep.</li>
+          </ol>
+          <p><strong>BimmerVision won’t record parked footage while asleep.</strong> On the iDrive 8 beta, the option is <strong>Settings &amp; Help → Sleep recording 3 minutes after engine off</strong>.</p>
+          <p>If it still fully boots, compare a similar stop with recording manually paused, then turn it back on. Use the <a href="#sleep-monitor">deep sleep monitor</a> to distinguish a full reboot from a recorder restart. For a reboot on the road, see <a href="#cpu">iDrive restarts while driving</a>.</p>
+        </div>
+      </details>
+      <details id="cpu" data-topic="sleep" data-rank="3" data-terms="head unit cpu busy over 95% in use cpu high memory ram resource warning sluggish lag crash crashes freezes reboots driving CarPlay calls maps third party apps recording quality reduced">
+        <summary>High CPU usage, CarPlay stutters or iDrive restarts while driving</summary>
+        <div class="answer">
+          <p>The CPU reading covers the entire head unit. Continuous recording, map overlays, third-party services, CarPlay calls and video transfers can compete for processing time. A slow USB drive can also make the recorder work harder as it clears a backlog.</p>
+          <ol>
+            <li>Once parked, open <strong>Recording Health → Details → USB &amp; system</strong>. Compare CPU use, the USB queue and Sync. A growing queue with long sync times points to storage delays. High CPU with a small queue suggests other work is keeping the head unit busy.</li>
+            <li>Close the browser player, stop transfers and pause optional third-party apps one at a time. Compare recording under otherwise similar conditions. If it improves, bring those apps back one at a time.</li>
+            <li>If both readings climb, <a href="#write-speed">compare USB drives</a>. A warning alone can’t tell you which process caused a reboot.</li>
+          </ol>
+          <p>If iDrive repeatedly restarts, pause recording while parked. <a href="#diagnostics">Collect logs</a> with the time of the incident and which apps were running. If restarts continue with recording off, have the head unit checked.</p>
+        </div>
+      </details>
+      <details id="asleep" data-topic="sleep" data-terms="recording asleep not waking up parked stopped sleep setting resume unlock">
+        <summary>It says “Recording asleep” or stops recording after I park</summary>
+        <div class="answer">
+          <p>With <a href="#full-boot">recording sleep</a> enabled, the current clip finishes after the parked timer expires. The recording preference stays on. The car can also cut power to the head unit, so continuous parked coverage depends on your BMW.</p>
+          <p>Check for <strong>Recording</strong> once the car reports drive readiness. If it stays asleep, check that recording is enabled and the USB drive is writable. Note whether the car was only unlocked or actually started, then <a href="#diagnostics">save the logs</a>.</p>
+        </div>
+      </details>
+      <details id="sleep-monitor" data-topic="sleep" data-terms="alarm triggered parked vehicle wake up battery drain deep sleep monitoring restart overnight">
+        <summary>How do I check an unexpected wake-up, alarm or full boot?</summary>
+        <div class="answer">
+          <p>In <strong>BimmerVision Diagnostics</strong> on iDrive 7, choose <strong>Head-unit deep sleep monitor → Start deep sleep monitoring</strong>. For an alarm, use <strong>Alarm trigger monitor</strong>.</p>
+          <p>Close Diagnostics and lock the car. Note the lock time, alarm time if relevant, return time and whether an OBD adapter was connected. On return, finish the monitor and export to USB. The report can distinguish a boot from a suspend or a recorder restart. An alarm’s cause needs separate evidence.</p>
+          <p>Already happened? Try <strong>Recorder, USB and parked history → Parked recording / alarm / restart → Export recent parked history</strong>. <a href="#files">Share the report privately.</a></p>
+        </div>
+      </details>
+
+      <h3>Recording &amp; cameras</h3>
+      <details id="parking-view" data-topic="recording" data-rank="4" data-terms="only one camera stuck in parking mode wide angle missing camera view mosaic side rear front reverse four 4 cameras limited coverage">
+        <summary>Recordings get stuck in parking view or show only one camera</summary>
+        <div class="answer">
+          <p>BMW’s parking cameras, panoramic views and other camera apps can change the shared video feed. A single view during a maneuver is expected. Check whether the four views return during ordinary driving.</p>
+          <ol>
+            <li>While parked, check that all four cameras work in BMW’s own parking system. Close the factory view and any optional camera apps.</li>
+            <li>Open <strong>Recording Health → Details → Cameras</strong>. “Mosaic” is the view the camera module reports. Play a completed clip in the four-camera grid to verify what was actually saved.</li>
+            <li>If the view stays limited, update the app and recorder together. Note the time, affected cameras and whether you used reverse, Parking Assistant or another camera app. <a href="#diagnostics">Run the active recording monitor.</a></li>
+          </ol>
+          <p>Automatic recovery can help future recordings. Views missing from an existing clip can’t be reconstructed.</p>
+        </div>
+      </details>
+      <details id="no-recordings" data-topic="recording" data-rank="6" data-terms="recording on enabled no new recordings missing clips empty library waiting for camera waiting for stream camera service unavailable not activating no complete camera frames">
+        <summary>Recording is enabled but I can’t find new clips</summary>
+        <div class="answer">
+          <p>The switch tells the recorder to start when it can. Clips appear in the library after they finish. Check the message on the BimmerVision home screen.</p>
+          <ul>
+            <li><strong>Waiting for USB</strong> — <a href="#usb-missing">check the selected drive</a> and its free space.</li>
+            <li><strong>Waiting for camera</strong> — check the <a href="#compatibility">vehicle requirements</a> and close other camera views. A parked BMW may have switched the camera module off.</li>
+            <li><strong>Recording asleep</strong> — check the <a href="#asleep">parked sleep setting</a>.</li>
+          </ul>
+          <p>On iDrive 7, check that both <strong>In</strong> and <strong>Saved</strong> show frames in Recording Health. Park, pause recording, wait for the clip to finish, then reopen <strong>Recordings</strong>. Check the source and clear date or locked-only filters.</p>
+        </div>
+      </details>
+      <details id="video-gaps" data-topic="recording" data-terms="stuttering frozen video dropped frames recording interruptions stops mid drive incomplete receiver stopped missing keyframe waiting for a recovery frame timestamp stalls recording gap video skips">
+        <summary>My video freezes, skips or has gaps</summary>
+        <div class="answer">
+          <p>First try the same completed clip directly from USB. If it plays smoothly, <a href="#playback">check the viewing connection</a>. If the gap is in the original, check <strong>Recording Health → Drive health history</strong> for that drive.</p>
+          <ul>
+            <li><strong>In continues but Saved falls behind.</strong> Check <a href="#write-speed">USB speed</a> and CPU load. A short difference can clear as the queue drains.</li>
+            <li><strong>In and Saved both stop.</strong> Check <strong>Details → Cameras</strong> and <strong>Receiver</strong>. The recorder can restart a stalled receiver when the camera view is confirmed and storage is keeping up.</li>
+            <li><strong>Possible frozen video.</strong> A stationary scene can produce similar frames. Review the clip at the reported time before assuming a fault.</li>
+          </ul>
+          <p>If it repeats, protect the affected clip and <a href="#diagnostics">save a report</a>. Older clips may have no health data.</p>
+        </div>
+      </details>
+      <details id="protect" data-topic="recording" data-terms="lock protect keep save clip horn honk locked recordings accident overwrite widget">
+        <summary>How do I keep a recording from being deleted?</summary>
+        <div class="answer">
+          <p>Park, pause recording, open <strong>Recordings</strong>, select the clip and use <strong>Options</strong> to lock it. Check <strong>Locked Recordings</strong> afterward. Horn protection also covers clips spanning 30 seconds before and after a honk when the signal is available.</p>
+          <p>Locking protects against automatic cleanup. For an independent copy, save the original to another device or <a href="#phone-backup">back it up</a> and verify it opens before removing files.</p>
+        </div>
+      </details>
+      <details id="telemetry" data-topic="recording" data-terms="GPS route missing map blindspot blind spot lane vehicle speed ultrasonic parking sensors ADAS objects steering lights telemetry overlays">
+        <summary>Why are GPS, speed or driver assistance data missing?</summary>
+        <div class="answer">
+          <p>The in-car player shows video only. Open the original recording in the web or phone player and check its overlays. Online maps need internet access. If the map is blank on the BMW’s Wi-Fi, try a saved copy later with internet access.</p>
+          <p>Recorded signals depend on equipment and software. Newer recorders save available blind-spot and ultrasonic reports with the original. An absent report doesn’t establish that no obstacle was present. A rendered MP4 includes only the overlays selected for export.</p>
+        </div>
+      </details>
+
+      <h3>Phone &amp; playback</h3>
+      <details id="pairing" data-topic="phone" data-rank="5" data-terms="qr code scan pairing timeout iphone connect phone cannot find saved BMW reconnect browser connection refused local network IP address">
+        <summary>My phone won’t connect or the QR code times out</summary>
+        <div class="answer">
+          <ol>
+            <li>Park and check that the recording USB is connected. Open <strong>Phone &amp; Transfers → Connect Phone</strong> in BimmerVision. Leave that screen open for browser access.</li>
+            <li>Join the BMW’s Wi-Fi. If you use a shared network, put both devices on that network and enable <strong>Use shared Wi-Fi</strong> before scanning.</li>
+            <li>On iPhone, allow BimmerVision under <strong>Settings → Privacy &amp; Security → Local Network</strong>. Scan the current QR code or use the address and code under <strong>Pairing details</strong>.</li>
+          </ol>
+          <p>If a saved BMW stopped working after a network change, pair it again. Choose <strong>Remember this BMW</strong> and confirm the matching code in iDrive. Keep pairing codes and QR images private. <a href="../wiki/index.html#phone">See the pairing screens.</a></p>
+        </div>
+      </details>
+      <details id="android-auto" data-topic="phone" data-terms="android auto hotspot wifi wireless browser cannot reach BMW phone network">
+        <summary>Android Auto works but the browser can’t reach the car</summary>
+        <div class="answer">
+          <p>Wireless Android Auto can use the connection your browser needs. While parked, try the BMW hotspot or connect the car to your phone’s hotspot through MGU Store. For a shared network, enable <strong>Use shared Wi-Fi</strong> and reopen <strong>Connect Phone</strong>.</p>
+          <p>Scan the new code and keep that screen open. If the hotspot blocks communication between devices, try another shared network or <a href="#playback">open the USB drive directly</a>.</p>
+        </div>
+      </details>
+      <details id="playback" data-topic="phone" data-terms="web player playback choppy slow downloads empty library recordings missing clip will not play safari choosing root folder USB files">
+        <summary>The player is slow, empty or won’t open my drive</summary>
+        <div class="answer">
+          <p>Check whether you’re browsing the connected BMW, a USB drive or Google Drive. Each shows a different library. Clear any filters and try a short, completed clip.</p>
+          <p>While parked, pause recording and try again. BimmerVision limits transfers when recording needs the drive. If playback improves, wait until you’re finished recording to move large files.</p>
+          <p>For a direct comparison, wait for <strong>Safe to Remove</strong>, connect the USB drive to a computer and open <a href="../player.html#recordings">Recordings → USB drive</a>. Select the <strong>BimmerVision</strong> folder with its original contents. If the same point fails locally, <a href="#video-gaps">check for a recording gap</a>.</p>
+        </div>
+      </details>
+      <details id="export" data-topic="phone" data-terms="download export mp4 raw bvr zip save video share camera angle overlay dashcam original">
+        <summary>How do I export a video I can share?</summary>
+        <div class="answer">
+          <p>A <code>capture.bvr</code> file is an original recording with camera and timing data. Renaming it to MP4 won’t convert it.</p>
+          <p>In the <a href="../player.html#recordings">web player</a>, open the drive and clip, choose <strong>Export</strong>, select the camera layout and overlays, then save the video. Check free space on your device and keep the source available until export finishes.</p>
+          <p>Review the result for faces, locations and other sensitive details before sharing. Keep the original if you may need another camera view or the full metadata later.</p>
+        </div>
+      </details>
+
+      <h3>Remote Backup</h3>
+      <details id="wifi-backup" data-topic="backup" data-rank="7" data-terms="remote backup waiting blocked stalled paused wifi BMW Google Drive upload disabled greyed out queue does not start">
+        <summary>BMW Wi-Fi backup is paused or won’t start</summary>
+        <div class="answer">
+          <p><strong>BMW Wi-Fi backup waits while recording is enabled.</strong> Recording sleep leaves that preference on, so parking alone won’t start an upload. Your queue is kept.</p>
+          <ol>
+            <li>Park and choose <strong>Pause recording</strong>. Keep the USB connected while the last clip finishes. Disconnect any phone or browser viewer.</li>
+            <li>Keep iDrive awake on eligible Wi-Fi. Check the status in <strong>Remote Backup</strong>, your Google account and free space in Google Drive. If you see the phone option, <a href="../wiki/index.html#backup-idrive">switch to iDrive Wi-Fi</a>.</li>
+            <li>When you finish backing up, select <strong>Enable recording</strong> again. For a long queue, consider <a href="#phone-backup">using your phone</a>.</li>
+          </ol>
+        </div>
+      </details>
+      <details id="phone-backup" data-topic="backup" data-terms="iPhone Google Drive waiting backup queue mobile internet copy on this iphone pending locked videos automatic upload storage full">
+        <summary>How do I finish a Google Drive backup on my phone?</summary>
+        <div class="answer">
+          <p>On iPhone, check <strong>Remote Backup → Backup Queue</strong>. Copying from the BMW and uploading to Google Drive are separate steps.</p>
+          <ul>
+            <li><strong>Still copying.</strong> Reconnect to the BMW with its original USB drive. Wait for the copy to finish before leaving the car.</li>
+            <li><strong>On This iPhone.</strong> Check the phone’s internet connection, the signed-in Google account, and available storage on the phone and Google Drive. The upload can finish away from the BMW.</li>
+          </ul>
+          <p><a href="../wiki/index.html#backup-iphone">Set up iPhone backup or scan for locked recordings.</a></p>
+        </div>
+      </details>
+
+      <h3>Setup &amp; updates</h3>
+      <details id="compatibility" data-topic="setup" data-terms="will it work compatible requirements install setup start first recording head unit x86 arm64 ID7 ID8 bmw subscription drive recorder">
+        <summary>Can my BMW run BimmerVision and how do I install it?</summary>
+        <div class="answer">
+          <p>The stable car app requires an iDrive 7 MGU head unit, factory 360° Surround View, MGU Store and a writable USB drive. The separate iDrive 8 x86-64 recorder is experimental. The ARM64 check tests controls only.</p>
+          <ol>
+            <li>In MGU Store, add <code>Hexphase/BimmerVision</code> as a GitHub source. Select <strong>Releases</strong> and refresh.</li>
+            <li>Install BimmerVision with its matching recorder. Follow any restart prompt while parked.</li>
+            <li>Connect the <a href="#choose-usb">USB drive</a>, open BimmerVision and select <strong>Enable recording</strong>. After your first drive, park and check a completed clip.</li>
+          </ol>
+          <p>For an equipment check on iDrive 7, open <strong>BimmerVision Diagnostics → Check car compatibility</strong>. See the <a href="../wiki/index.html#setup">setup guide</a> for platform requirements.</p>
+        </div>
+      </details>
+      <details id="store-version" data-topic="setup" data-terms="MGU store latest version outdated old update missing download refresh catalog catalogue github install recorder companion">
+        <summary>MGU Store shows an older version than GitHub</summary>
+        <div class="answer">
+          <p>MGU Store reads a separate release catalog. A new GitHub release can appear before the catalog changes.</p>
+          <p>Check the source is <code>Hexphase/BimmerVision</code>, choose <strong>Releases</strong> and refresh. Compare the app under <strong>Help/About</strong> and the recorder in MGU Store with the <a href="https://github.com/Hexphase/BimmerVision/releases/latest">latest stable iDrive 7 release</a>. The two version numbers usually differ.</p>
+          <p>If the Store still shows the older pair, <a href="#public">report both versions</a> so we can check the catalog. The iDrive 8 beta has a separate version sequence.</p>
+        </div>
+      </details>
+      <details id="diagnostics" data-topic="setup" data-terms="how to send collect export logs diagnostics active recording monitor health report file folder issue help">
+        <summary>How do I check recording health and collect diagnostic logs?</summary>
+        <div class="answer">
+          <p>On iDrive 7, open <strong>Recording Health</strong> for incoming and saved frames, camera coverage and the USB queue. Select <strong>Details</strong> to change sections or <strong>Drive health history</strong> to review completed drives.</p>
+          <ol>
+            <li>Install or update the optional <strong>BimmerVision Diagnostics</strong> app and collector together in MGU Store.</li>
+            <li>While parked, open <strong>Recorder, USB and parked history → Active recording monitor → Start 30-minute monitor</strong>. Close Diagnostics and use BimmerVision normally.</li>
+            <li>After parking, reopen the monitor, stop it if needed and select <strong>Export report to USB</strong>. Wait for confirmation. Note the local time, symptoms and other apps in use.</li>
+          </ol>
+          <p>The exported report is in the USB root. Regular iDrive 7 logs are in <code>BimmerVision-Logs</code>. Use <a href="#files">private support</a> to arrange a transfer. Keep logs, footage, VINs and pairing codes out of public issues.</p>
+        </div>
+      </details>
+    </div>
+    <div id="no-answers" hidden>
+      <p>Try a shorter phrase like “USB”, “restart” or “pairing”. You can also <a href="#files">contact support privately</a>.</p>
+      <button type="button">Show all questions</button>
+    </div>
+  </div>
+</section>
 <div class="split">
 <section aria-labelledby="public"><h2 id="public">Report a problem</h2>
-<p>Choose the product where the problem happened. GitHub opens a draft with the right questions. Add a short title and review it before you submit.</p>
+<p>Choose the product where the problem happened. GitHub opens a draft with the right questions. Add a short title and review it before you submit. <a href="https://github.com/Hexphase/BimmerVision/issues">Check existing issues ↗</a></p>
 <p class="alert"><strong>GitHub issues are public.</strong> Leave out recordings, logs, links, VINs, locations and pairing codes.</p>
 <nav class="products" aria-label="Start a public GitHub issue"><a href="https://github.com/Hexphase/BimmerVision/issues/new?title=%5BAndroid%5D+&amp;body=%3C%21--+This+issue+is+public.+Remove+VINs%2C+pairing+codes%2C+location+details+and+account+information.+Keep+logs%2C+clips%2C+screenshots+and+file+links+out+of+this+report.+For+private+help%2C+email+BimmerVision%40ProtonMail.com+with+your+issue+number.+--%3E%0A%0A%23%23%23+Phone+model+and+Android+version%0A%0A%0A%23%23%23+App+version+and+build%0A%0A%0A%23%23%23+Source+and+connection+%28vehicle+Wi-Fi%2C+USB%2C+local+or+Drive%29%0A%0A%0A%23%23%23+Steps+to+reproduce%0A%0A%0A%23%23%23+Expected+result%0A%0A%0A%23%23%23+Actual+result+and+any+redacted+error+message%0A" rel="noreferrer" target="_blank"><span><strong>Android app</strong><small>Pairing, USB, gallery exports and background transfers</small></span><b>GitHub ↗</b></a>
 <a href="https://github.com/Hexphase/BimmerVision/issues/new?title=%5BiOS%5D+&amp;body=%3C%21--+This+issue+is+public.+Remove+VINs%2C+pairing+codes%2C+location+details+and+account+information.+Keep+logs%2C+clips%2C+screenshots+and+file+links+out+of+this+report.+For+private+help%2C+email+BimmerVision%40ProtonMail.com+with+your+issue+number.+--%3E%0A%0A%23%23%23+iPhone+model+and+iOS+version%0A%0A%0A%23%23%23+App+version+and+build+%28TestFlight+or+App+Store%29%0A%0A%0A%23%23%23+Source+and+connection+%28vehicle+Wi-Fi%2C+USB%2C+local+or+Drive%29%0A%0A%0A%23%23%23+Steps+to+reproduce%0A%0A%0A%23%23%23+Expected+result%0A%0A%0A%23%23%23+Actual+result+and+any+redacted+error+message%0A" rel="noreferrer" target="_blank"><span><strong>iOS app</strong><small>iPhone pairing, Photos, Shortcuts and backups</small></span><b>GitHub ↗</b></a>
@@ -45,6 +337,7 @@
 <details><summary>Recordings and large files</summary><p>Choose “Request a private recording transfer” above. Tell us the file size and issue number if available. Wait for private instructions. If you already have a file-sharing service, share only the relevant file with our support address, restrict access and set an expiry where possible.</p>
 <p>Use the shortest useful clip you’re authorized to share. Check for faces, plates and addresses. Hide GPS overlays. Original archives can contain a full route even when the video hides it. Keep your original and send a copy only if needed. Never share your entire drive or post a download link on GitHub.</p></details>
 <p>See <a href="../privacy.html#section-7">how we handle support information</a>. To request deletion, email us with your ticket or receipt number.</p></section>
+</div>
 </main><footer><div class="wrap">
   <div><strong>BimmerVision</strong><p>Independent software for compatible BMW vehicles.<br>Unaffiliated with BMW AG.</p></div>
   <nav aria-label="Legal"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../license.html">Personal Use License</a></nav>
