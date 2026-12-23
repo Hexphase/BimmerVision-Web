@@ -58,3 +58,29 @@ test('each symptom is browsable and support links land on existing page targets'
   }
   for (const [,id] of html.matchAll(/wiki\/index.html#([^"]+)"/g)) assert.ok(page('wiki/index.html').includes('id="' + id + '"'), id);
 });
+
+test('all product buttons and the web player open the matching GitHub issue forms', () => {
+  const issueUrl = 'https://github.com/Hexphase/BimmerVision/issues/new';
+  const products = html.match(/<nav class="products"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const links = [...products.matchAll(/href="([^"]+)"/g)].map(([,href]) => new URL(href.replaceAll('&amp;', '&')));
+  const expected = new Map([
+    ['Android', 'Android App'], ['iOS', 'iOS App'], ['Website', 'BimmerVision Website'],
+    ['iDrive 7', 'BimmerVision iDrive App'], ['iDrive 8', 'BimmerVision iDrive App'],
+    ['Diagnostics', 'BimmerVision Diagnostics App'], ['Other', 'Other']
+  ]);
+  assert.equal(links.length, expected.size);
+  for (const url of links) {
+    assert.equal(url.origin + url.pathname, issueUrl);
+    const params = url.searchParams;
+    assert.equal(params.get('template'), 'bug-report.yml');
+    assert.equal(params.has('body'), false);
+    const product = params.get('title').trim().slice(1, -1);
+    assert.equal(params.get('app'), expected.get(product));
+    assert.equal(params.get('idrive'), product.startsWith('iDrive') ? product : null);
+    assert.ok(html.includes('<option value="' + product + '">'));
+    if (product === 'Website') assert.ok(page('player.html').replaceAll('&amp;', '&').includes(url.href));
+    expected.delete(product);
+  }
+  assert.equal(expected.size, 0);
+  assert.ok(html.includes(issueUrl + '?template=idrive-8-beta.yml'));
+});
