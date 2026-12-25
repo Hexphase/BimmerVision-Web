@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1118">
-  <meta name="description" content="Set up BimmerVision on iDrive, connect your phone, and learn how to record, play back, protect, and back up your drives.">
+  <meta name="description" content="Check iDrive and ICAM compatibility, identify the camera controller, test four-camera recording and learn how to play back and back up your drives.">
   <title>BimmerVision Owner’s Guide</title>
   <link rel="canonical" href="https://bimmervision.app/wiki/">
   <link rel="icon" href="../assets/bimmervision.ico">
@@ -26,7 +26,9 @@
         <div class="contents-group">
           <h2>Getting started</h2>
           <ul>
-            <li><a href="#setup">Requirements and setup</a></li>
+            <li><a href="#compatibility">Check compatibility</a></li>
+            <li><a href="#icam">ICAM versions and camera test</a></li>
+            <li><a href="#setup">Install on iDrive 7</a></li>
           </ul>
         </div>
 
@@ -63,7 +65,8 @@
             <div role="status" id="count"></div><div id="results"></div>
           </div>
           <nav class="intro-links" aria-label="Start here">
-            <a href="#setup">Install BimmerVision</a>
+            <a href="#compatibility">Check compatibility</a>
+            <a href="#setup">Install on iDrive 7</a>
             <a href="#troubleshooting">Troubleshoot a problem</a>
           </nav>
         </header>
@@ -80,16 +83,71 @@
           </div>
         </section>
 
+        <section id="compatibility" aria-labelledby="compatibility-title">
+          <h2 id="compatibility-title">Check your BMW’s compatibility</h2>
+          <p>Look for “BMW Operating System” in your car’s manual. If you already have MGU Store, park and open <strong>MGU Store → Settings → System information</strong> to see your iDrive version and firmware.</p>
+          <p><strong>Can’t find MGU Store?</strong> It’s a third-party app store that requires a modified head unit with root access. BMW’s factory software and the ConnectedDrive Store alone can’t install BimmerVision.</p>
+          <ul>
+            <li><strong>iDrive 7 with an MGU head unit</strong> runs the <a href="#setup">stable recorder</a>. Check the <a href="#icam">ICAM camera controller</a> too, including on cars described as “iDrive 7 Lite.”</li>
+            <li><strong>iDrive 8 with Intel (x86-64)</strong> is for beta testing only. Confirm the processor with your installer, then follow the <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">separate beta instructions and parked camera test</a>.</li>
+            <li><strong>iDrive 8 with ARM64</strong> has a <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8/arm64#readme">menu and controller check</a> only. It has no camera access, recording or playback.</li>
+          </ul>
+          <p>Other iDrive versions, including 8.5 and 9, are not supported. If you’re unsure which head unit you have, <a href="../support/index.html#private">contact support</a> with your model, year and software version.</p>
+
+          <h3 id="equipment">Check the cameras and USB drive</h3>
+          <p>Recording requires <strong>factory 360° Surround View</strong>. Look for Parking Assistant Plus (5DN) or Surround View (5DL) on the equipment list. While parked, check that the front, rear and both mirror cameras work. A reversing camera or parking sensors alone won’t work.</p>
+          <p>These options identify camera equipment. Continuous recording also depends on whether the <a href="#icam">camera controller</a> supplies video after you close the parking view.</p>
+          <p>Connect a writable <strong>USB 3.0 or newer</strong> drive formatted as exFAT or FAT32 to a USB data port. <a href="#storage">Choose and test your drive</a>.</p>
+
+          <h3 id="drive-recorder">Do I need a BMW Drive Recorder subscription?</h3>
+          <p>BMW Drive Recorder (6DR) is a separate feature. BimmerVision uses the camera stream directly and doesn’t check your subscription. We tested with BMW Drive Recorder switched off on a licensed car. Our testing didn’t cover cars that never had a license.</p>
+
+          <h3 id="playback-only">Can I watch recordings without a compatible BMW?</h3>
+          <p>Yes. Open existing BimmerVision recordings in the <a href="../player.html#recordings">web player</a> or try the <a href="../mobile/index.html#android-beta">Android sample drive</a>. Recording new footage and pairing with the car require BimmerVision in iDrive.</p>
+        </section>
+
+        <section id="icam" aria-labelledby="icam-title">
+          <h2 id="icam-title">Which ICAM versions work?</h2>
+          <p>Based on our testing, BimmerVision supports continuous recording on <strong>iDrive 7 with ICAM3</strong>. The camera controller must keep supplying video after you close the parking screen.</p>
+          <ul>
+            <li><strong>ICAM3 · Supported.</strong> Our G20 3 Series with Parking Assistant Plus (5DN) recorded all four views with the parking screen closed. Its hardware element (HWEL) is <code>0000807D</code>.</li>
+            <li><strong>ICAM2 ECU V1 · Not supported.</strong> Parking views can still work even when continuous recording is unavailable.</li>
+            <li><strong>Rear camera only · Not supported.</strong> Recording requires factory 360° Surround View.</li>
+          </ul>
+
+          <h3 id="icam-parts">Why does the catalog say ICAM2-ECU V2?</h3>
+          <p>Parts catalogs and vehicle diagnostics use different names. The <a href="https://www.bmwpartsdeal.com/parts-list/2019-bmw-330i-sedan_g20/distance_systems_cruise_control/surround_view_camera_parking_man_assistant_plus.html">G20 catalog</a> lists ICAM2-ECU V2, for example <code>66519458746</code>. The installed controller in our G20 appears as <strong>ICAM3</strong> in the vehicle inventory. The <a href="https://www.bmwpartsdeal.com/parts-list/2019-bmw-530e_xdrive-sedan_g30/distance_systems_cruise_control/surround_view.html">early G30 catalog</a> lists ICAM2 ECU V1, for example <code>66519459780</code>. Use the installed controller to check compatibility.</p>
+
+          <h3 id="identify-icam">Find your camera controller</h3>
+          <p>Ask your BMW technician for the Surround View control unit’s name and hardware number. If you already have an E-Sys or BimmerUtility vehicle inventory (SVT), look for the ECU at address <code>0x06</code>. Note its variant and HWEL. There’s no need to change any settings.</p>
+          <p><strong>Which label counts?</strong> Use the camera control unit’s ECU name. ICAM2-SAT refers to an individual camera. ICAM2Proxy is a software interface.</p>
+
+          <h3 id="camera-test">Test continuous recording while parked</h3>
+          <ol>
+            <li>After <a href="#setup">iDrive 7 setup</a>, close the parking view and other camera apps. With a writable USB drive connected, enable recording.</li>
+            <li>Wait about a minute. Briefly open the BMW parking cameras, close them and allow time for recording to resume.</li>
+            <li>Pause recording, wait for the clip to finish and play it in the four-camera grid. Look for moving video from the front, rear and both sides before and after the parking view.</li>
+          </ol>
+          <p>If video appears <strong>only while the parking screen is open</strong>, as in this <a href="https://github.com/Hexphase/BimmerVision/issues/8">2019 G30 530e example</a>, the car fails the continuous recording test. If recording continues but the picture stays in parking view, <a href="../support/index.html#parking-view">check camera recovery</a>. For iDrive 8 on Intel, follow the <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">separate beta test</a>.</p>
+          <p><a href="../support/index.html#private">Contact support</a> with the controller variant, HWEL if available, iDrive version and what the saved clip shows. Keep VINs and full vehicle backups private.</p>
+        </section>
+
         <section id="setup" aria-labelledby="setup-title">
-          <h2 id="setup-title">Requirements and setup</h2>
-          <p>The stable car app requires iDrive 7 with an MGU head unit, factory 360° Surround View, MGU Store, and a writable USB 3.0 or newer flash drive formatted as exFAT or FAT32.</p>
+          <h2 id="setup-title">Install on iDrive 7</h2>
+          <p>Before installing the <a href="https://github.com/Hexphase/BimmerVision/releases/latest">stable iDrive 7 release</a>, check your <a href="#compatibility">iDrive and USB requirements</a> and <a href="#icam">ICAM version</a>. iDrive 8 has a separate experimental build for Intel head units.</p>
           <ol>
             <li>In MGU Store, add <code>Hexphase/BimmerVision</code> as a GitHub source. Select the <strong>Releases</strong> channel and refresh the catalog.</li>
             <li>Install <strong>BimmerVision</strong>. MGU Store installs the matching recorder companion. If the Store prompts for an iDrive restart, park the car before restarting.</li>
-            <li>Plug the USB drive into a supported port. Open BimmerVision and select <strong>Enable recording</strong>. The app remembers this choice for future drives.</li>
+            <li>While parked, connect the USB drive to a data port. Open BimmerVision and select <strong>Enable recording</strong>. The app remembers this choice for future drives.</li>
+            <li>Run the <a href="#camera-test">parked recording test</a>. Check the saved clip in <strong>Recordings</strong> and enable recording again when you’re ready.</li>
           </ol>
-          <p><a href="https://github.com/Hexphase/BimmerVision/releases/latest">Latest stable release</a> · <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#readme">iDrive 8 beta requirements</a></p>
-          <p class="note">The separate iDrive 8 beta targets x86-64 head units with factory Surround View. Live camera operation still needs verification on iDrive 8.</p>
+          <h3 id="check-recording">Verify recording with BimmerVision Diagnostics</h3>
+          <p>On iDrive 7, you can also install the optional <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/diagnostics#check-car-compatibility">BimmerVision Diagnostics</a> app. While parked with recording enabled and the USB drive connected, select <strong>Check car compatibility</strong>.</p>
+          <ul>
+            <li><strong>Compatible</strong> means the recorder saved live camera frames to USB during the check. It doesn’t identify the ICAM revision or guarantee all four views. <a href="#camera-test">Check the saved footage</a>.</li>
+            <li><strong>Unable to determine</strong> means the test needs more data. Check the recorder, USB drive and camera stream, then repeat.</li>
+            <li><strong>Not compatible</strong> means Diagnostics identified an unsupported platform for the iDrive 7 recorder.</li>
+          </ul>
         </section>
 
         <section id="recording" aria-labelledby="recording-title">
@@ -318,7 +376,7 @@
             <dt id="camera-view-missing">One or more views are missing throughout a normal drive</dt>
             <dd>
               <ol>
-                <li>Check that the BMW has factory 360° Surround View and that all camera views work in iDrive. BimmerVision requires the multi-camera system.</li>
+                <li>Check that the BMW has factory 360° Surround View and that all camera views work in iDrive. If video only appears with the parking screen open, <a href="#icam">check ICAM compatibility</a>.</li>
                 <li>Close other apps that use the BMW camera stream. Record a short drive with a USB drive that passes the speed test.</li>
                 <li>Review the finished clip with the four-camera grid selected. If views are still missing, report the affected cameras and approximate time.</li>
               </ol>

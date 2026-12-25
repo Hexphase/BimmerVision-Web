@@ -32,7 +32,7 @@
       <input type="search" enterkeyhint="search" id="symptom" aria-label="Search problems and how-to guides" aria-controls="answers" autocomplete="off" placeholder="Try “write speed” or “full boot”" maxlength="180">
       <button type="button" id="clear-query" aria-label="Clear search" hidden>×</button>
     </div>
-    <nav aria-label="Contact support"><a href="#public">Report a problem</a><a href="#files">Private support</a></nav>
+    <nav aria-label="Support links"><a href="#compatibility">Check compatibility</a><a href="#public">Report a problem</a><a href="#files">Private support</a></nav>
   </div>
 </header>
 <div class="wrap">
@@ -172,7 +172,7 @@
             <li>Open <strong>Recording Health → Details → Cameras</strong>. “Mosaic” is the view the camera module reports. Play a completed clip in the four-camera grid to verify what was actually saved.</li>
             <li>If the view stays limited, update the app and recorder together. Note the time, affected cameras and whether you used reverse, Parking Assistant or another camera app. <a href="#diagnostics">Run the active recording monitor.</a></li>
           </ol>
-          <p>Automatic recovery can help future recordings. Views missing from an existing clip can’t be reconstructed.</p>
+          <p>If recording stops altogether when you close the parking screen, <a href="#icam">check the ICAM camera controller</a>. Views missing from an existing clip can’t be reconstructed.</p>
         </div>
       </details>
       <details id="no-recordings" data-topic="recording" data-rank="6" data-terms="recording on enabled no new recordings missing clips empty library waiting for camera waiting for stream camera service unavailable not activating no complete camera frames">
@@ -275,16 +275,32 @@
       </details>
 
       <h3>Setup &amp; updates</h3>
-      <details id="compatibility" data-topic="setup" data-terms="will it work compatible requirements install setup start first recording head unit x86 arm64 ID7 ID8 bmw subscription drive recorder">
-        <summary>Can my BMW run BimmerVision and how do I install it?</summary>
+      <details id="compatibility" data-topic="setup" data-terms="will it work compatible compatibility requirements install setup start first recording head unit x86 x64 intel arm64 ID7 ID8 ID9 idrive 7 8 8.5 9 factory stock MGU Store surround view 360 backup rear reversing camera only">
+        <summary>How do I check my BMW’s compatibility?</summary>
         <div class="answer">
-          <p>The stable car app requires an iDrive 7 MGU head unit, factory 360° Surround View, MGU Store and a writable USB drive. The separate iDrive 8 x86-64 recorder is experimental. The ARM64 check tests controls only.</p>
-          <ol>
-            <li>In MGU Store, add <code>Hexphase/BimmerVision</code> as a GitHub source. Select <strong>Releases</strong> and refresh.</li>
-            <li>Install BimmerVision with its matching recorder. Follow any restart prompt while parked.</li>
-            <li>Connect the <a href="#choose-usb">USB drive</a>, open BimmerVision and select <strong>Enable recording</strong>. After your first drive, park and check a completed clip.</li>
-          </ol>
-          <p>For an equipment check on iDrive 7, open <strong>BimmerVision Diagnostics → Check car compatibility</strong>. See the <a href="../wiki/index.html#setup">setup guide</a> for platform requirements.</p>
+          <p>Recording needs factory <strong>360° Surround View</strong>, a modified head unit with <strong>MGU Store</strong> and a writable <a href="#choose-usb">USB 3.0 or newer drive</a> formatted as exFAT or FAT32. A rear camera alone won’t work.</p>
+          <p>Check your <a href="#icam">ICAM camera controller</a> as well as your iDrive version. While parked, open <strong>MGU Store → Settings → System information</strong> for iDrive or <a href="../wiki/index.html#compatibility">check your equipment in the owner’s guide</a>.</p>
+          <ul>
+            <li><strong>iDrive 7 (MGU)</strong> supports the <a href="../wiki/index.html#setup">stable recorder</a>. After setup, use <a href="../wiki/index.html#check-recording">BimmerVision Diagnostics → Check car compatibility</a> to verify recording.</li>
+            <li><strong>iDrive 8 (Intel x86-64)</strong> is for beta testing only. Follow the <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">parked camera test</a>.</li>
+            <li><strong>iDrive 8 (ARM64)</strong> has a menu and controller check only. It can’t record video.</li>
+            <li><strong>Other iDrive versions</strong>, including 8.5 and 9, are not supported.</li>
+          </ul>
+        </div>
+      </details>
+      <details id="icam" data-topic="setup" data-terms="ICAM ICAM2 ICAM3 ICAM 2 3 V1 V2 TRSVC camera module 5DN 5DL HWEL 0000807D 66519458746 66519459780 G20 G30 530e only records when parking cameras active stops screen closed activation iDrive 7 Lite">
+        <summary>Which ICAM camera controllers work with BimmerVision?</summary>
+        <div class="answer">
+          <p><strong>ICAM3 is supported.</strong> We tested all four views on an iDrive 7 G20 with Parking Assistant Plus (5DN) and hardware element <code>0000807D</code>. The G20 parts catalog lists <strong>ICAM2-ECU V2</strong>. Look for ICAM3 in the vehicle inventory.</p>
+          <p><strong>ICAM2 ECU V1 is not supported</strong> for continuous recording based on our testing. The parking cameras can work normally while the video feed stops as soon as you close the parking screen.</p>
+          <p><a href="../wiki/index.html#icam">Find your controller</a> and <a href="../wiki/index.html#camera-test">test with the parking screen closed</a>. If recording continues but the picture stays in parking mode, see <a href="#parking-view">stuck parking view</a>.</p>
+        </div>
+      </details>
+      <details id="drive-recorder" data-topic="setup" data-terms="factory subscription license licence entitlement disabled activated turned off never had drive recorder 6DR">
+        <summary>Do I need a BMW Drive Recorder subscription?</summary>
+        <div class="answer">
+          <p>BimmerVision doesn’t check your subscription. We tested with BMW Drive Recorder switched off on a licensed car. Our testing didn’t cover cars that never had a license.</p>
+          <p>Either way, you need <a href="#compatibility">compatible camera hardware and a separate BimmerVision installation</a> to record.</p>
         </div>
       </details>
       <details id="store-version" data-topic="setup" data-terms="MGU store latest version outdated old update missing download refresh catalog catalogue github install recorder companion">

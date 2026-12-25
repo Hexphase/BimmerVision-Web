@@ -24,7 +24,7 @@ function destination(path, changedHash) {
 }
 
 test('landing keeps its own navigation and preserves existing viewer links', () => {
-  for (const path of ['', '#features', '#support', '?utm_source=newsletter']) {
+  for (const path of ['', '#features', '#install', '#compatibility', '#icam', '#support', '?utm_source=newsletter']) {
     assert.equal(destination(path), undefined);
   }
   for (const path of [

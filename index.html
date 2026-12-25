@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1118">
   <meta name="bimmervision-web-version" content="BimmerVision Web 0.2.78 · runs on your device">
-  <meta name="description" content="Use your BMW’s Surround View cameras as a dashcam. Record to USB, review your drives in a browser, and back up the clips you want to keep.">
+  <meta name="description" content="Check BimmerVision compatibility by iDrive version and camera controller. ICAM3 supports continuous recording on iDrive 7. ICAM2 ECU V1 is not supported.">
   <link rel="canonical" href="https://bimmervision.app/">
   <link rel="icon" href="assets/bimmervision.ico">
   <title>BimmerVision | Dashcam recording for BMW</title>
   <script src="landing-route.js?v=2"></script>
   <link rel="preload" as="image" href="assets/editorial/outline.webp">
   <link rel="stylesheet" href="site.css?v=2">
-  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="landing.css?v=2">
   <script defer src="android-beta.js"></script>
 </head>
 <body class="home" id="top">
@@ -25,8 +25,8 @@
 <main id="content">
 <section class="cover">
   <div class="wrap"><h1>A dashcam for<br>your BMW</h1>
-  <p>Record up to four factory Surround View cameras to USB. Replay a drive in your browser and export the clip you need.</p>
-  <div class="actions"><a class="button" href="#install">Set up BimmerVision</a>
+  <p>Record up to four factory Surround View cameras to USB. The stable recorder supports iDrive 7 with the ICAM3 camera controller.</p>
+  <div class="actions"><a class="button" href="#compatibility">Check compatibility</a>
   <a href="assets/editorial/dry-drive.mp4" id="watch"><i aria-hidden="true"></i>Watch sample drive</a></div>
   </div>
 </section>
@@ -46,12 +46,62 @@
             <source src="assets/editorial/dry-drive.mp4" type="video/mp4">
             <a href="assets/editorial/dry-drive.mp4">Watch the sample drive</a>
           </video></dialog>
-<section id="install" class="wrap">
- <div><h2>Will it work<br>in my BMW?</h2><p>Check the hardware in your car before installing the recorder. The standard BMW software alone can’t make BimmerVision recordings.</p><a href="wiki/index.html#setup">Read the installation guide →</a></div>
- <div class="spec"><dl><dt>Head unit</dt><dd>iDrive 7 with MGU Store<br>iDrive 8 on x86-64 is in beta</dd>
- <dt>Cameras</dt><dd>Factory 360° Surround View</dd>
- <dt>Storage</dt><dd>USB 3.0 or newer, formatted as exFAT or FAT32</dd></dl>
- <a href="https://github.com/Hexphase/BimmerVision/releases/latest">Download the recorder ↗</a></div>
+<section id="install" class="wrap" aria-labelledby="compatibility-title">
+  <div id="compatibility">
+    <div>
+      <h2 id="compatibility-title">Will it work<br>in my BMW?</h2>
+      <p>Check your camera controller and iDrive version. To record continuously, you’ll also need these three things.</p>
+      <ul class="requirements">
+        <li><strong>Factory 360° Surround View.</strong> Check for front, rear and both mirror cameras. A rear camera alone won’t work.</li>
+        <li><strong>MGU Store.</strong> This third-party store requires a modified head unit. Factory iDrive alone can’t run the recorder.</li>
+        <li><strong>USB 3.0 or newer.</strong> Use a writable drive formatted as exFAT or FAT32 in a USB data port.</li>
+      </ul>
+    </div>
+    <div class="versions" id="icam">
+      <div>
+        <h3>ICAM3 <span>Supported</span></h3>
+        <p>We tested continuous four-camera recording on a G20 3 Series with iDrive 7 and Parking Assistant Plus (5DN).</p>
+        <p>The G20 parts catalog lists <strong>ICAM2-ECU V2</strong>. Look for <strong>ICAM3</strong> in the car’s diagnostic inventory.</p>
+      </div>
+      <div>
+        <h3>ICAM2 ECU V1 <span>Not supported</span></h3>
+        <p>Based on our testing, we don’t support V1 for continuous recording. The cameras may work for parking but stop sending video when you close the parking screen.</p>
+      </div>
+      <div>
+        <h3>Which ICAM do I have?</h3>
+        <p>Check the camera controller at address <strong>0x06</strong> in your vehicle inventory or ask your BMW technician.</p>
+        <a href="wiki/index.html#icam">Identify your ICAM and test recording →</a>
+      </div>
+    </div>
+  </div>
+  <div class="versions idrive">
+    <div>
+      <h3>iDrive 7 · MGU <span>Stable</span></h3>
+      <p>Install BimmerVision and its recorder through MGU Store.</p>
+      <div class="actions"><a href="wiki/index.html#setup">Set up iDrive 7 →</a><a href="https://github.com/Hexphase/BimmerVision/releases/latest">iDrive 7 release ↗</a></div>
+    </div>
+    <div>
+      <h3>iDrive 8 · Intel (x86-64) <span>Beta</span></h3>
+      <p>For testing only. Run the parked camera test and check the saved footage.</p>
+      <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">iDrive 8 beta and camera test ↗</a>
+    </div>
+    <div>
+      <h3>iDrive 8 · ARM64 <span>No recording</span></h3>
+      <p>The ARM64 check only tests menus and controls. It can’t record video.</p>
+    </div>
+  </div>
+  <details>
+    <summary>How do I check my iDrive version?</summary>
+    <p>Look for “BMW Operating System” in your car’s manual. If you have MGU Store, park and open <strong>Settings → System information</strong> in the store. For iDrive 8, confirm the processor with your installer. Other versions, including 8.5 and 9, are not supported. <a href="wiki/index.html#compatibility">Check your equipment →</a></p>
+  </details>
+  <details>
+    <summary>Do I need BMW Drive Recorder?</summary>
+    <p>BimmerVision doesn’t check your subscription. We tested with BMW Drive Recorder switched off on a licensed car. Our testing didn’t cover cars that never had a license.</p>
+  </details>
+  <details>
+    <summary>Can I watch recordings without a compatible BMW?</summary>
+    <p>Yes. Open saved BimmerVision recordings in the <a href="player.html#recordings">web player</a> or try the <a href="mobile/index.html#android-beta">Android sample drive</a>. The phone app and browser can’t record from the car’s cameras on their own.</p>
+  </details>
 </section>
 <section class="mobile-link"><div class="wrap"><img width="1206" height="2622" loading="lazy" src="wiki/screenshots/iphone-drives.png" alt="Drives sorted by date in the iPhone app">
 <div><h2>Take a clip<br>with you.</h2><p>Try the Android beta on Google Play or open your recordings in the web player. The iPhone app is coming soon.</p><a href="mobile/index.html">See the mobile apps →</a></div></div></section>
