@@ -52,13 +52,16 @@ test('dismissal survives navigation and back/forward cache restores in the same 
   assert.equal(visit(android).visible, true);
 });
 
-test('the mobile page provides group, opt-in and store links in order without scripting', () => {
+test('closed-test installation uses the signed-in tester page instead of a public store link', () => {
   const html = fs.readFileSync(require.resolve('../mobile/index.html'), 'utf8');
   assert.match(html, /href="#android-beta"/);
-  const steps = html.split('id="android-beta"')[1].split('</ol>')[0];
-  assert.deepEqual([...steps.matchAll(/href="([^"]+)"/g)].map(match => match[1]), [
+  const steps = html.split('id="android-beta"')[1].split('</section>')[0];
+  assert.doesNotMatch(steps, /play\.google\.com\/store\/apps\/details/);
+  assert.match(steps, /download link on your confirmation page/);
+  assert.match(steps, /Install from a computer/);
+  assert.deepEqual([...steps.matchAll(/href="(https:\/\/[^"]+)"/g)].map(match => match[1]), [
     'https://groups.google.com/g/bimmervision-android-testers/about',
     'https://play.google.com/apps/testing/app.bimmervision.android',
-    'https://play.google.com/store/apps/details?id=app.bimmervision.android'
+    'https://play.google.com/apps/testing/app.bimmervision.android'
   ]);
 });

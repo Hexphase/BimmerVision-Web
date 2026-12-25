@@ -11,12 +11,12 @@ main p{margin:16px 0;max-width:65ch}
 .beta-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:0;list-style:none;counter-reset:step;margin:32px 0 22px}
 .beta-steps li{border-top:2px solid var(--ink);padding:20px 0 10px;counter-increment:step}
 .beta-steps li::before{content:counter(step,decimal-leading-zero);display:block;font:600 15px/1.5 var(--mono);color:var(--quiet)}
-.beta-steps a{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-size:clamp(18px,1.7vw,23px);line-height:1.25;letter-spacing:-.025em;font-weight:700;text-decoration:none}
+.beta-steps a,.beta-steps h3{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-size:clamp(18px,1.7vw,23px);line-height:1.25;letter-spacing:-.025em;font-weight:700;text-decoration:none}
 .beta-steps a:hover{text-decoration:underline}
 .beta-steps p,.beta-help p{margin:5px 0 0;color:var(--quiet);font-size:16px;line-height:1.55}
-.beta-help{border-block:1px solid var(--rule)}
-.beta-help summary{padding:14px 0;cursor:pointer;font-weight:600;font-size:16px}
-.beta-help p{margin:0 0 18px;max-width:80ch}
+.beta-help{border-block:1px solid var(--rule);padding:22px 0}
+.beta-help h3{font-size:20px}
+.beta-help p{margin-top:10px;max-width:80ch}
 .beta-tips{margin-top:34px}
 .beta-tips p{margin:10px 0 0;max-width:80ch}
 .backup-inner{padding:0}
@@ -31,7 +31,7 @@ main p{margin:16px 0;max-width:65ch}
   .beta-steps{grid-template-columns:1fr;gap:0;margin:22px 0 0}
   .beta-steps li{display:grid;grid-template-columns:36px 1fr;align-items:center;border-top:1px solid var(--rule);padding:4px 0 17px}
   .beta-steps li:first-child{border-color:var(--ink)}
-  .beta-steps a{font-size:20px}
+  .beta-steps a,.beta-steps h3{font-size:20px}
   .beta-steps p{grid-column:2;margin:0;font-size:15px}
   .beta-tips{margin-top:26px}
 }
