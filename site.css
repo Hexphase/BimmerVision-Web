@@ -52,6 +52,27 @@ footer .wrap{flex-direction:column}
 :root{--paper:#f6f5f1;--night:#0d0f11;--ink:#181b1d;--quiet:#495159;--rule:#d4d4cd;--blue:#005ca5}
 button:focus-visible,input:focus-visible{outline:3px solid #ed9726;outline-offset:3px}
 [hidden]{display:none!important}
+.android-banner{background:#e2f1ff;color:var(--ink)}
+.android-banner .wrap,.android-banner a{display:flex;align-items:center;gap:12px}
+.android-banner .wrap{padding-block:10px}
+.android-banner a{flex:1;color:var(--quiet);font-size:13px;line-height:1.4;text-decoration:none}
+.android-banner img{width:42px;border-radius:10px}
+.android-banner strong{display:block;color:var(--ink);font-size:16px}
+.android-banner b{margin-left:auto;background:var(--blue);color:white;padding:12px 17px;white-space:nowrap;font-size:14px}
+.android-banner a:hover b{background:#003d70}
+.android-banner button{flex:none;width:44px;height:44px;margin-right:-12px;padding:0;border:0;cursor:pointer;background:none;color:var(--quiet);font:26px/1 Arial,sans-serif}
+.android-banner button:hover{color:var(--ink)}
+@media(max-width:450px){
+  .android-banner .wrap,.android-banner a{gap:8px}
+  .android-banner a{font-size:12px}
+  .android-banner span span{display:none}
+  .android-banner strong{font-size:15px}
+  .android-banner b{padding-inline:12px}
+}
+@media(max-width:370px){
+  .android-banner img{width:34px}
+  .android-banner b span{display:none}
+}
 .mobile .hero h1,.articles h1{font:600 clamp(49px,6.3vw,95px)/1 Barlow,sans-serif;letter-spacing:-.018em;text-transform:uppercase}
 .mobile .hero .button{background:white;border-radius:0}
 .mobile .hero .button:hover{color:#16191c!important;background:#d8eaff}
