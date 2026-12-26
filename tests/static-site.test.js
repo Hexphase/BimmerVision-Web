@@ -3,6 +3,8 @@ const root=path.resolve(__dirname,'..');
 test('recording compatibility and setup links resolve in the static site', () => {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const guide = fs.readFileSync(path.join(root, 'wiki/index.html'), 'utf8');
+  const intro = home.split('<section class="cover">')[1].split('</section>')[0];
+  assert.match(intro, /most BMWs with iDrive 7 and factory 360° Surround View/i);
   assert.match(home, /href="#compatibility"/);
   assert.match(home, /id="install"/); // Older setup bookmarks.
   assert.match(home, /id="compatibility"/);
