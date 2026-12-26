@@ -95,3 +95,17 @@ test('closed-test installation uses the signed-in tester page instead of a publi
     'https://play.google.com/apps/testing/app.bimmervision.android'
   ]);
 });
+
+test('the player offers one download card with an offline image and a regular mobile link', () => {
+  const player = fs.readFileSync(require.resolve('../player.html'), 'utf8');
+  const promo = player.match(/<aside class="mobile-app"[\s\S]*?<\/aside>/)?.[0];
+  assert.match(promo, /href="mobile\/index.html" target="_blank" rel="noopener noreferrer"/);
+  assert.equal((player.match(/href="mobile\/index.html"/g) || []).length, 1);
+  assert.match(player, /src="mobile-app\.js"/);
+  assert.match(player, /href="mobile-app\.css"/);
+  const css = fs.readFileSync(require.resolve('../mobile-app.css'), 'utf8');
+  for (const ref of css.matchAll(/url\("([^"]+)"\)/g)) {
+    assert.match(ref[1], /^assets\//);
+    assert.ok(fs.statSync(require.resolve('../' + ref[1])).isFile());
+  }
+});
