@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const script = fs.readFileSync(require.resolve('../android-beta.js'), 'utf8');
+const script = fs.readFileSync(require.resolve('../app-banner.js'), 'utf8');
 
 function visit(navigator, sessionStorage) {
   const page = { visible: false };
@@ -14,7 +14,7 @@ function visit(navigator, sessionStorage) {
     '.mast .logo': { focus() {} }
   };
   const document = {
-    currentScript: { src: 'https://example.com/project/android-beta.js' },
+    currentScript: { src: 'https://example.com/project/app-banner.js' },
     querySelector: key => elements[key],
     createElement: () => ({
       setAttribute() {}, querySelector: key => elements[key],
@@ -35,21 +35,51 @@ test('the beta invitation detects Android and links within the deployed project'
     page.click(); // Still dismissible if browser storage is unavailable.
     assert.equal(page.visible, false);
   }
-  for (const userAgent of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)', 'Mozilla/5.0 (X11; Linux x86_64)']) {
+  for (const userAgent of ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Mozilla/5.0 (X11; Linux x86_64)']) {
     assert.equal(visit({ userAgent }).visible, false);
   }
 });
 
-test('dismissal survives navigation and back/forward cache restores in the same session', () => {
-  const data = new Map();
-  const session = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
-  const android = { userAgent: 'Android' };
-  const first = visit(android, session);
-  visit(android, session).click();
-  assert.equal(visit(android, session).visible, false);
-  first.pageshow({ persisted: true });
-  assert.equal(first.visible, false);
-  assert.equal(visit(android).visible, true);
+const appStore = 'https://apps.apple.com/app/id6839821631';
+test('iPhone, iPad (including desktop mode) and Mac go directly to the BimmerVision App Store listing', () => {
+  for (const navigator of [
+    { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)' },
+    { userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_4 like Mac OS X)' },
+    { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Version/18.4 Mobile/15E148 Safari/604.1' },
+    { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+    { userAgentData: { platform: 'macOS' } },
+    { userAgentData: { platform: 'iOS' } }
+  ]) {
+    const page = visit(navigator);
+    assert.equal(page.link, appStore);
+    assert.equal(page.visible, true);
+    page.click();
+    assert.equal(page.visible, false);
+  }
+});
+
+for (const [device, other] of [['iPhone', 'Android'], ['Android', 'iPhone']]) {
+  test(`${device} dismissal survives navigation and cache restores only for that platform and session`, () => {
+    const data = new Map();
+    const session = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+    const navigator = { userAgent: device };
+    const first = visit(navigator, session);
+    assert.equal(first.visible, true);
+    visit(navigator, session).click();
+    assert.equal(visit(navigator, session).visible, false);
+    first.pageshow({ persisted: true });
+    assert.equal(first.visible, false);
+    assert.equal(visit({ userAgent: other }, session).visible, true);
+    assert.equal(visit(navigator).visible, true);
+  });
+}
+
+test('home and mobile visitors can reach the App Store without JavaScript', () => {
+  for (const file of ['index.html', 'mobile/index.html']) {
+    const html = fs.readFileSync(require.resolve('../' + file), 'utf8');
+    const links = [...html.matchAll(/<a\s[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.ok(links.includes(appStore), file);
+  }
 });
 
 test('closed-test installation uses the signed-in tester page instead of a public store link', () => {

@@ -1,4 +1,5 @@
 .hero-inner h1{font-size:clamp(46px,5.65vw,84px)}
+.hero-copy p a{font-size:inherit;text-decoration:underline}
 .phone-stage{display:flex;align-items:start;gap:6%;max-width:480px;justify-self:center}
 .phone-frame{width:47%;border:5px solid #334354;border-radius:14%/6%;overflow:hidden}
 .phone-frame:nth-child(2){margin-top:10%}
@@ -22,10 +23,6 @@ main p{margin:16px 0;max-width:65ch}
 .backup-inner{padding:0}
 .backup-screen{max-width:255px;justify-self:center}
 @media(max-width:750px){
-  .hero-actions{gap:8px 16px}
-  .hero-actions a{font-size:14px}
-  .hero-actions .button{padding:12px}
-  .hero-actions .text-link{display:inline-flex;align-items:center;min-height:44px;gap:4px}
   .feature-grid{grid-template-columns:1fr}
   .section,.backup{padding-block:42px}
   .beta-steps{grid-template-columns:1fr;gap:0;margin:22px 0 0}

@@ -105,8 +105,8 @@ dialog::backdrop{background:#000d}
 .mobile-link img{position:relative;float:right;width:33%;left:0;margin:22px 5% 0 8%}
 }
 @media(max-width:560px){
-.mobile-link img{position:absolute;bottom:auto;top:355px;width:62%;left:12%}
-.mobile-link .wrap{min-height:615px}
+.mobile-link .wrap{display:flex;flex-direction:column-reverse;align-items:start;gap:38px;min-height:0}
+.mobile-link img{position:static;width:62%;margin:0 auto -54%}
 #install{font-size:16px}
 .versions .actions{gap:0 16px}
 .cover{background-size:auto,155% auto;background-position:center,93% bottom}

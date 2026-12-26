@@ -11,7 +11,7 @@ img,video,svg{display:block;width:100%;height:auto}
 .skip:focus{top:8px}
 .mast,footer,.dark,.mobile .hero{background:var(--night);color:#f7fbff}
 .mast{border-bottom:1px solid #273747}
-.mast .wrap,.mast nav,.actions,.hero-actions,.intro-links{display:flex;gap:clamp(18px,3vw,44px);align-items:center}
+.mast .wrap,.mast nav,.actions,.intro-links{display:flex;gap:clamp(18px,3vw,44px);align-items:center}
 .mast .wrap{min-height:78px}
 .logo{width:199px;margin-right:auto}
 .mast a,footer a,.dark a,.hero a{color:inherit;text-decoration:none;font-size:15px;font-weight:550}
@@ -28,10 +28,8 @@ p,li{overflow-wrap:anywhere}
 .hero-inner,.band,.backup-inner{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding-block:clamp(48px,6vw,92px)}
 .hero-inner h1{font-size:clamp(48px,6.3vw,91px);letter-spacing:-.043em;line-height:1}
 .hero-inner p{color:#b8c7d6;font-size:clamp(17px,1.45vw,21px);max-width:45ch;margin:24px 0 34px}
-.hero-inner .button{display:inline-block;padding:14px 20px;border-radius:5px;background:#69c2ff;color:#07131d;font-weight:700}
-.hero-inner .button:hover{background:#a4dcff;color:black!important}
-.actions,.hero-actions,.intro-links{flex-wrap:wrap;gap:20px}
-.actions a:last-child,.hero-actions a:last-child{text-decoration:underline}
+.actions,.intro-links{flex-wrap:wrap;gap:20px}
+.actions a:last-child{text-decoration:underline}
 figcaption{font-size:11px;color:var(--quiet);margin-top:12px;letter-spacing:.045em}
 footer{margin-top:60px;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;padding-block:48px}
@@ -52,28 +50,38 @@ footer .wrap{flex-direction:column}
 :root{--paper:#f6f5f1;--night:#0d0f11;--ink:#181b1d;--quiet:#495159;--rule:#d4d4cd;--blue:#005ca5}
 button:focus-visible,input:focus-visible{outline:3px solid #ed9726;outline-offset:3px}
 [hidden]{display:none!important}
-.android-banner{background:#e2f1ff;color:var(--ink)}
-.android-banner .wrap,.android-banner a{display:flex;align-items:center;gap:12px}
-.android-banner .wrap{padding-block:10px}
-.android-banner a{flex:1;color:var(--quiet);font-size:13px;line-height:1.4;text-decoration:none}
-.android-banner img{width:42px;border-radius:10px}
-.android-banner strong{display:block;color:var(--ink);font-size:16px}
-.android-banner b{margin-left:auto;background:var(--blue);color:white;padding:12px 17px;white-space:nowrap;font-size:14px}
-.android-banner a:hover b{background:#003d70}
-.android-banner button{flex:none;width:44px;height:44px;margin-right:-12px;padding:0;border:0;cursor:pointer;background:none;color:var(--quiet);font:26px/1 Arial,sans-serif}
-.android-banner button:hover{color:var(--ink)}
+.app-banner{background:#e2f1ff;color:var(--ink)}
+.app-banner .wrap,.app-banner a{display:flex;align-items:center;gap:12px}
+.app-banner .wrap{padding-block:10px}
+.app-banner a{flex:1;color:var(--quiet);font-size:13px;line-height:1.4;text-decoration:none}
+.app-banner img{flex:none;width:42px;border-radius:10px}
+.app-banner strong{display:block;color:var(--ink);font-size:16px}
+.app-banner b{margin-left:auto;background:var(--blue);color:white;padding:12px 17px;white-space:nowrap;font-size:14px}
+.app-banner a:hover b{background:#003d70}
+.app-banner button{flex:none;width:44px;height:44px;margin-right:-12px;padding:0;border:0;cursor:pointer;background:none;color:var(--quiet);font:26px/1 Arial,sans-serif}
+.app-banner button:hover{color:var(--ink)}
 @media(max-width:450px){
-  .android-banner .wrap,.android-banner a{gap:8px}
-  .android-banner a{font-size:12px}
-  .android-banner span span{display:none}
-  .android-banner strong{font-size:15px}
-  .android-banner b{padding-inline:12px}
+  .app-banner .wrap,.app-banner a{gap:8px}
+  .app-banner a{font-size:12px}
+  .app-banner span span{display:none}
+  .app-banner strong{font-size:15px}
+  .app-banner b{padding-inline:12px}
 }
 @media(max-width:370px){
-  .android-banner img{width:34px}
-  .android-banner b span{display:none}
+  .app-banner img{width:34px}
+  .app-banner strong{font-size:14px}
+  .app-banner b{padding-inline:9px}
+  .app-banner b span{display:none}
+}
+.app-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px}
+.app-links a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px}
+.app-links a.store-link{padding:13px 18px;background:white;color:var(--night);text-decoration:none}
+.app-links a.store-link:hover{background:#d8eaff;color:var(--night)!important}
+.app-links a:last-child{text-decoration:underline}
+@media(max-width:560px){
+  .app-links{gap:6px 16px}
+  .app-links a{font-size:14px}
+  .app-links a.store-link{padding:12px 15px}
 }
 .mobile .hero h1,.articles h1{font:600 clamp(49px,6.3vw,95px)/1 Barlow,sans-serif;letter-spacing:-.018em;text-transform:uppercase}
-.mobile .hero .button{background:white;border-radius:0}
-.mobile .hero .button:hover{color:#16191c!important;background:#d8eaff}
 @media(max-width:840px){.mast .wrap{padding:12px 0 4px}.mast nav{margin-top:1px}.mast a{display:flex;align-items:center;min-height:44px}.mast nav a{font-size:14px}}
