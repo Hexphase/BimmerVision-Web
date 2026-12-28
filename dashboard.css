@@ -220,10 +220,15 @@ html:has(.dashboard-sheet[open]) {overflow:hidden}
 #sourceScreen .dashboard-sheet .home-connect-copy:empty {display:none}
 #sourceScreen .dashboard-sheet-description {margin:0;color:var(--dashboard-muted);font-size:14px;line-height:1.45}
 .home-about dl {margin:16px 0 20px}
+.home-about .source-secondary {margin-bottom:14px}
 .home-about dl > div {padding:12px 0;border-top:1px solid var(--dashboard-divider)}
 .home-about dt {font-size:15px;font-weight:660}
 .home-about dd {margin:4px 0 0;color:var(--dashboard-muted);font-size:14px;line-height:1.45}
+.home-about summary,.home-about details a {color:#9ed1ff}
+.home-about summary {cursor:pointer;min-height:44px;align-content:center}
+.home-about details p {margin:0 0 8px}
 #sourceScreen .home-about .source-primary {
+  display:flex;min-height:48px;margin-top:14px;
   border-color:#f5f6f8;border-radius:8px;background:#f5f6f8;color:#13171b;
   font-size:14px;font-weight:650;text-decoration:none;
 }

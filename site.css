@@ -30,16 +30,23 @@ p,li{overflow-wrap:anywhere}
 .hero-inner p{color:#b8c7d6;font-size:clamp(17px,1.45vw,21px);max-width:45ch;margin:24px 0 34px}
 .actions,.intro-links{flex-wrap:wrap;gap:20px}
 .actions a:last-child{text-decoration:underline}
+.install-link{display:inline-block;background:var(--blue);color:white;padding:14px 20px;text-decoration:none;font-size:16px;font-weight:600;line-height:1.5}
+.install-link:hover{background:#003d70}
 figcaption{font-size:11px;color:var(--quiet);margin-top:12px;letter-spacing:.045em}
 footer{margin-top:60px;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;padding-block:48px}
 footer nav{display:grid;gap:6px}
 footer p{color:#aabacb;margin-top:8px}
 footer a{font-size:14px;line-height:2}
+@media(min-width:841px) and (max-width:1000px){
+  .mast .wrap,.mast nav{gap:18px}
+  .mast .logo{width:174px}
+  .mast .launch{padding-left:16px}
+}
 @media(max-width:840px){
 .mast .wrap{flex-wrap:wrap;gap:0;padding:20px 0 12px}
 .logo{width:clamp(134px,40vw,185px)}
-.mast nav{order:3;flex-basis:100%;margin-top:16px;gap:26px}
+.mast nav{order:3;flex-basis:100%;margin-top:16px;gap:clamp(10px,calc(10vw - 20px),26px);flex-wrap:wrap;row-gap:0}
 .mast a{font-size:14px}
 .launch{border:none;padding:0}
 .hero-inner,.band,.backup-inner{grid-template-columns:1fr;gap:34px}
@@ -70,8 +77,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #ed9726;outline-offse
 @media(max-width:370px){
   .app-banner img{width:34px}
   .app-banner strong{font-size:14px}
-  .app-banner b{padding-inline:9px}
   .app-banner b span{display:none}
+  .app-banner b{font-size:13px;padding-inline:7px}
+  .app-banner .wrap,.app-banner a{gap:6px}
 }
 .app-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px}
 .app-links a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px}

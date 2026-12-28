@@ -5,33 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1118">
   <meta name="bimmervision-web-version" content="BimmerVision Web 0.2.78 · runs on your device">
-  <meta name="description" content="BimmerVision supports most BMWs with iDrive 7 and factory 360° Surround View. ICAM3 supports continuous recording. ICAM2 ECU V1 is not supported.">
+  <meta name="description" content="Record your BMW’s 360° Surround View cameras to USB. Install BimmerVision through MGU Store on iDrive 7 or try the iDrive 8 beta on Intel.">
   <link rel="canonical" href="https://bimmervision.app/">
   <link rel="icon" href="assets/bimmervision.ico">
   <title>BimmerVision | Dashcam recording for BMW</title>
   <script src="landing-route.js?v=2"></script>
   <link rel="preload" as="image" href="assets/editorial/outline.webp">
-  <link rel="stylesheet" href="site.css?v=3">
-  <link rel="stylesheet" href="landing.css?v=3">
+  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=4">
   <script defer src="app-banner.js"></script>
 </head>
 <body class="home" id="top">
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast"><div class="wrap">
   <a class="logo" href="index.html"><img src="assets/bimmervision-wordmark.png" alt="BimmerVision home" width="880" height="127"></a>
-  <nav aria-label="Main"><a href="wiki/index.html">Owner’s guide</a><a href="mobile/index.html">Mobile</a><a href="support/index.html">Support</a></nav>
+  <nav aria-label="Main"><a href="install/index.html">Install</a><a href="wiki/index.html">Owner’s guide</a><a href="mobile/index.html">Mobile</a><a href="support/index.html">Support</a></nav>
   <a class="launch" href="player.html">Open web player ↗</a>
 </div></header>
 <main id="content">
 <section class="cover">
   <div class="wrap"><h1>A dashcam for<br>your BMW</h1>
-  <p>Record up to four camera views to USB. BimmerVision supports most BMWs with iDrive 7 and factory 360° Surround View.</p>
-  <div class="actions"><a class="button" href="#compatibility">Check compatibility</a>
-  <a href="assets/editorial/dry-drive.mp4" id="watch"><i aria-hidden="true"></i>Watch sample drive</a></div>
+  <p>Record four camera views to USB.</p>
+  <ul class="requirements" role="list" aria-label="What your BMW needs">
+    <li>iDrive 7 or iDrive 8 (beta, Intel only)</li>
+    <li>Factory 360° Surround View cameras</li>
+    <li>MGU Store installed in your BMW</li>
+  </ul>
+  <div class="actions">
+    <a class="button" href="install/index.html">Install BimmerVision</a>
+    <a href="https://github.com/Hexphase/BimmerVision">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+  <a class="more" href="#compatibility">Detailed compatibility <span aria-hidden="true">↓</span></a>
   </div>
 </section>
 <section id="features">
-  <div class="wrap"><div class="rule"><h2>From the recorder</h2><span>Select a camera to enlarge the still</span></div>
+  <div class="wrap"><div class="rule"><h2>From the recorder</h2>
+    <a href="assets/editorial/dry-drive.mp4" id="watch"><i aria-hidden="true"></i>Watch sample drive</a>
+  </div>
   <div class="film"><button type="button" data-angle="0" aria-label="Enlarge front camera still"><span class="crop view0"></span><span class="corner">Front</span><span class="expand" aria-hidden="true">⤢</span></button>
 <button type="button" data-angle="1" aria-label="Enlarge rear camera still"><span class="crop view1"></span><span class="corner">Rear</span><span class="expand" aria-hidden="true">⤢</span></button>
 <button type="button" data-angle="2" aria-label="Enlarge left camera still"><span class="crop view2"></span><span class="corner">Left</span><span class="expand" aria-hidden="true">⤢</span></button>
@@ -50,58 +60,37 @@
   <div id="compatibility">
     <div>
       <h2 id="compatibility-title">Will it work<br>in my BMW?</h2>
-      <p>Most BMWs with iDrive 7 and factory 360° Surround View are supported. ICAM2 ECU V1 is not supported for continuous recording.</p>
-      <ul class="requirements">
-        <li><strong>Four cameras.</strong> Check for front, rear and both mirror cameras. A rear camera alone won’t work.</li>
-        <li><strong>MGU Store.</strong> This third-party store requires a modified head unit. Factory iDrive alone can’t run the recorder.</li>
-        <li><strong>USB 3.0 or newer.</strong> Use a writable drive formatted as exFAT or FAT32 in a USB data port.</li>
-      </ul>
+      <p>You’ll need iDrive 7 or iDrive 8 (beta, Intel only), factory 360° Surround View and MGU Store.</p>
+      <a class="install-link" href="install/index.html">Install BimmerVision</a>
     </div>
-    <div class="versions" id="icam">
-      <div>
-        <h3>ICAM3 <span>Supported</span></h3>
-        <p>We tested continuous four-camera recording on a G20 3 Series with iDrive 7 and Parking Assistant Plus (5DN).</p>
-        <p>The G20 parts catalog lists <strong>ICAM2-ECU V2</strong>. Look for <strong>ICAM3</strong> in the car’s diagnostic inventory.</p>
-      </div>
-      <div>
-        <h3>ICAM2 ECU V1 <span>Not supported</span></h3>
-        <p>Based on our testing, we don’t support V1 for continuous recording. The cameras may work for parking but stop sending video when you close the parking screen.</p>
-      </div>
-      <div>
-        <h3>Which ICAM do I have?</h3>
-        <p>Check the camera controller at address <strong>0x06</strong> in your vehicle inventory or ask your BMW technician.</p>
-        <a href="wiki/index.html#icam">Identify your ICAM and test recording →</a>
-      </div>
+    <div>
+      <details>
+        <summary>How do I check my iDrive version?</summary>
+        <p>While parked, open <strong>MGU Store → Settings → System information</strong> or look for “BMW Operating System” in your car’s manual. iDrive 7 is stable. For the <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">iDrive 8 beta</a>, confirm you have an Intel (x86-64) head unit with your installer. ARM64 can’t record. iDrive 8.5 and 9 are unsupported.</p>
+      </details>
+      <details>
+        <summary>Which cameras do I need?</summary>
+        <p>Look for a front camera, a rear camera and one under each side mirror. A reversing camera alone won’t work. <a href="wiki/index.html#equipment">Check your factory options</a>.</p>
+      </details>
+      <details>
+        <summary>What if I don’t have MGU Store?</summary>
+        <p>MGU Store is a third-party app store that requires a modified head unit. BMW’s ConnectedDrive Store can’t install BimmerVision. Ask your installer whether your BMW can run MGU Store. <a href="wiki/index.html#compatibility">Full equipment requirements</a>.</p>
+      </details>
+      <details id="icam">
+        <summary>Which camera controllers support recording?</summary>
+        <p>Our iDrive 7 test car records continuously with <strong>ICAM3</strong>. <strong>ICAM2 ECU V1 is not supported</strong> for continuous recording. The parking cameras can work even when the video stops as soon as you close the parking view.</p>
+        <p><a href="wiki/index.html#icam">Identify your ICAM and check recording</a></p>
+      </details>
+      <details>
+        <summary>Do I need BMW Drive Recorder?</summary>
+        <p>BimmerVision doesn’t check your subscription. We tested with BMW Drive Recorder switched off on a licensed car. Our testing didn’t cover cars that never had a license.</p>
+      </details>
+      <details>
+        <summary>Can I watch recordings without a compatible BMW?</summary>
+        <p>Yes. Open saved BimmerVision recordings in the <a href="player.html#recordings">web player</a> or try the <a href="mobile/index.html#android-beta">Android sample drive</a>. The phone app and browser can’t record from the car’s cameras on their own.</p>
+      </details>
     </div>
   </div>
-  <div class="versions idrive">
-    <div>
-      <h3>iDrive 7 · MGU <span>Stable</span></h3>
-      <p>Install BimmerVision and its recorder through MGU Store.</p>
-      <div class="actions"><a href="wiki/index.html#setup">Set up iDrive 7 →</a><a href="https://github.com/Hexphase/BimmerVision/releases/latest">iDrive 7 release ↗</a></div>
-    </div>
-    <div>
-      <h3>iDrive 8 · Intel (x86-64) <span>Beta</span></h3>
-      <p>For testing only. Run the parked camera test and check the saved footage.</p>
-      <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">iDrive 8 beta and camera test ↗</a>
-    </div>
-    <div>
-      <h3>iDrive 8 · ARM64 <span>No recording</span></h3>
-      <p>The ARM64 check only tests menus and controls. It can’t record video.</p>
-    </div>
-  </div>
-  <details>
-    <summary>How do I check my iDrive version?</summary>
-    <p>Look for “BMW Operating System” in your car’s manual. If you have MGU Store, park and open <strong>Settings → System information</strong> in the store. For iDrive 8, confirm the processor with your installer. Other versions, including 8.5 and 9, are not supported. <a href="wiki/index.html#compatibility">Check your equipment →</a></p>
-  </details>
-  <details>
-    <summary>Do I need BMW Drive Recorder?</summary>
-    <p>BimmerVision doesn’t check your subscription. We tested with BMW Drive Recorder switched off on a licensed car. Our testing didn’t cover cars that never had a license.</p>
-  </details>
-  <details>
-    <summary>Can I watch recordings without a compatible BMW?</summary>
-    <p>Yes. Open saved BimmerVision recordings in the <a href="player.html#recordings">web player</a> or try the <a href="mobile/index.html#android-beta">Android sample drive</a>. The phone app and browser can’t record from the car’s cameras on their own.</p>
-  </details>
 </section>
 <section class="mobile-link"><div class="wrap"><img width="1206" height="2622" loading="lazy" src="wiki/screenshots/iphone-drives.png" alt="Drives sorted by date in the iPhone app">
 <div>

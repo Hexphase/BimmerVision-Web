@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f11">
+  <meta name="description" content="Install BimmerVision on BMW iDrive 7 or try the iDrive 8 Intel beta. Add the GitHub source in MGU Store, record to USB and check your first clip.">
+  <title>Install BimmerVision on BMW iDrive 7 or 8 (beta)</title>
+  <link rel="canonical" href="https://bimmervision.app/install/">
+  <link rel="icon" href="../assets/bimmervision.ico">
+  <link rel="stylesheet" href="../site.css?v=4">
+  <link rel="stylesheet" href="install.css">
+</head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="wrap">
+  <a class="logo" href="../index.html"><img src="../assets/bimmervision-wordmark.png" alt="BimmerVision home" width="880" height="127"></a>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Install</a><a href="../wiki/index.html">Owner’s guide</a><a href="../mobile/index.html">Mobile</a><a href="../support/index.html">Support</a></nav>
+  <a class="launch" href="../player.html">Open web player ↗</a>
+</div></header>
+<main class="wrap" id="content">
+  <header class="intro">
+    <h1>Install BimmerVision</h1>
+    <p>You’ll need iDrive 7 or iDrive 8 (Intel beta), factory 360° Surround View and MGU Store. Have a USB drive ready for your first recording.</p>
+    <nav aria-label="Installation resources">
+      <a href="../index.html#compatibility">Detailed compatibility</a>
+      <a href="https://github.com/Hexphase/BimmerVision">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <ol class="steps" role="list">
+    <li id="store">
+      <h2>Open MGU Store</h2>
+      <p>Park your BMW and connect iDrive to Wi-Fi. In MGU Store, choose <strong>Sources → Add source</strong>.</p>
+      <details>
+        <summary>Can’t find MGU Store?</summary>
+        <p>MGU Store is a third-party app store for modified head units. If you only see BMW’s ConnectedDrive Store, ask your installer about MGU Store before continuing. <a href="../wiki/index.html#compatibility">Check your equipment</a>.</p>
+      </details>
+    </li>
+    <li id="source">
+      <h2>Add the GitHub source</h2>
+      <p>Enter this name exactly, including the slash.</p>
+      <code>Hexphase/BimmerVision</code>
+      <p>Choose <strong>Releases</strong>. To refresh the catalog, open <strong>Settings → Check now</strong>.</p>
+      <details>
+        <summary>Already added the source?</summary>
+        <p>Check that it uses <strong>Releases</strong>, then refresh and return to <strong>Store</strong>. <a href="../support/index.html#store-version">Troubleshoot an outdated listing</a>.</p>
+      </details>
+    </li>
+    <li id="app">
+      <h2>Install the app for your iDrive</h2>
+      <p>Return to <strong>Store</strong>. Open the app for your car and select <strong>Install</strong>. MGU Store installs the matching recorder automatically.</p>
+      <dl>
+        <dt>iDrive 7</dt><dd><strong>BimmerVision</strong>. Restart iDrive if prompted.</dd>
+        <dt>iDrive 8</dt><dd><strong>BimmerVision iDrive 8 Beta <span>(x86-64)</span></strong>. Intel only. Restart iDrive after installation.</dd>
+      </dl>
+      <details>
+        <summary>Can my iDrive 8 run the beta?</summary>
+        <p>Confirm with your installer that you have an Intel (x86-64) head unit. Live camera capture is experimental. The ARM64 check only tests menus and controls. It can’t record. <a href="https://github.com/Hexphase/BimmerVision/tree/main/apps/idrive8#install-and-report-a-test">Beta instructions and feedback</a>.</p>
+      </details>
+    </li>
+    <li id="record">
+      <h2>Start recording to USB</h2>
+      <p>Plug a writable <strong>USB 3.0 or newer</strong> drive formatted as exFAT or FAT32 into a USB data port. Close the parking view and other camera apps.</p>
+      <p>Open BimmerVision, review any first-run notice and select <strong>Enable recording</strong>. Look for <strong>Writing to USB</strong>.</p>
+      <a class="screen" href="../wiki/screenshots/idrive-recording.jpg"><img src="../wiki/screenshots/idrive-recording.jpg" width="1600" height="600" alt="iDrive 7 showing Recording · Writing to USB and the Pause recording control" loading="lazy"></a>
+      <details>
+        <summary>USB drive missing?</summary>
+        <p>Try a data port instead of a charging port. <a href="../support/index.html#usb-missing">Check the USB drive and connection</a>.</p>
+      </details>
+    </li>
+    <li id="camera-test">
+      <h2>Test the cameras while parked</h2>
+      <p>Record for about a minute. Briefly open BMW’s parking cameras, then close them and wait for recording to resume.</p>
+      <p>Select <strong>Pause recording</strong> and wait for the clip to finish saving. Leave the USB drive connected.</p>
+    </li>
+    <li id="verify">
+      <h2>Check your first clip</h2>
+      <p>Open <strong>Recordings</strong> and play the latest clip. Check that all four views show moving video both before and after you opened the parking cameras.</p>
+      <a class="screen" href="../wiki/screenshots/idrive-four-cameras.jpg"><img src="../wiki/screenshots/idrive-four-cameras.jpg" width="1600" height="600" alt="BimmerVision playing front, rear, left and right views together on iDrive 7" loading="lazy"></a>
+      <p>Once you’ve checked the clip, return to BimmerVision’s main menu and select <strong>Enable recording</strong> again.</p>
+      <details>
+        <summary>Missing video or a frozen camera view?</summary>
+        <p>If video only plays while the parking cameras are open, your car hasn’t passed the continuous recording test. <a href="../wiki/index.html#icam">Check your camera controller</a>. If a view stays stuck, <a href="../support/index.html#parking-view">check camera recovery</a>.</p>
+        <p><a href="../support/index.html#no-recordings">No saved clips</a> · <a href="../wiki/index.html#check-recording">Optional iDrive 7 diagnostics</a></p>
+      </details>
+    </li>
+  </ol>
+</main>
+<footer><div class="wrap">
+  <div><strong>BimmerVision</strong><p>Independent software for compatible BMW vehicles.<br>Unaffiliated with BMW AG.</p></div>
+  <nav aria-label="Legal"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../license.html">Personal Use License</a></nav>
+  <div><a href="mailto:BimmerVision@ProtonMail.com">BimmerVision@ProtonMail.com</a><br><a href="https://github.com/Hexphase/BimmerVision">GitHub ↗</a> · <a href="#top">Back to top ↑</a></div>
+</div></footer>
+</body></html>

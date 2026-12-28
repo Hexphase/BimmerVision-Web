@@ -1,5 +1,7 @@
 # BimmerVision Web
 
+[Install BimmerVision in your BMW](https://bimmervision.app/install/) · [Detailed compatibility](https://bimmervision.app/#compatibility)
+
 ## The mobile apps are live
 
 Replay all four cameras in sync, follow your route and save clips to your phone or tablet.

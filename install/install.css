@@ -1,0 +1,42 @@
+main{display:grid;grid-template-columns:35% minmax(0,1fr);gap:7%;align-items:start;padding-top:clamp(42px,6vw,86px)}
+.intro h1{font:600 clamp(47px,5.25vw,71px)/1 Barlow,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.intro p{max-width:50ch;margin:20px 0 10px}
+.intro nav{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
+.intro a{display:inline-flex;align-items:center;gap:6px}
+.intro a,summary{min-height:44px;font-weight:550;font-size:15px}
+.steps{list-style:none;counter-reset:step;padding:0;border-top:2px solid var(--ink)}
+.steps li{position:relative;counter-increment:step;padding:28px 0 28px 54px;border-bottom:1px solid #afb3b4}
+.steps li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:28px;color:var(--blue);font:600 28px/1 Barlow,sans-serif}
+.steps h2{font-size:clamp(24px,2vw,30px);line-height:1.15;letter-spacing:-.025em}
+.steps p,.steps dl{margin:12px 0 0;line-height:1.55;color:var(--quiet)}
+.steps strong,.steps dt{color:var(--ink);font-weight:600}
+.steps code{display:block;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;padding:14px 16px;margin-top:12px;background:#e2edf7;color:#003e73;font:600 clamp(16px,1.6vw,20px)/1.45 var(--mono)}
+.steps dl{display:grid;grid-template-columns:auto 1fr;gap:10px 24px}
+.steps dd{margin:0}
+.steps dd span{white-space:nowrap}
+.screen{display:block;margin-top:20px}
+details{margin-top:6px}
+summary{display:list-item;align-content:center;color:var(--blue);cursor:pointer}
+summary:hover{text-decoration:underline}
+.steps details p{font-size:16px;margin-top:4px}
+@media(min-width:901px) and (min-height:540px){.intro{position:sticky;top:48px}}
+@media(max-width:900px){
+  main{display:block;padding-top:32px;max-width:680px}
+  .intro{margin-bottom:22px}
+  .intro p{margin:14px 0 4px}
+}
+@media(max-width:560px){
+  main{font-size:16px}
+  .steps li{padding:22px 0}
+  .steps li:before{font-size:23px;top:23px}
+  .steps h2{font-size:22px;padding-left:36px}
+  .steps dl{gap:10px 16px}
+}
+@media print{
+  .mast,footer,.intro nav,details{display:none}
+  main{display:block;padding:0;font-size:11pt}
+  .intro{position:static}
+  .steps li{break-inside:avoid;padding-block:16px}
+  .steps li:before{top:16px}
+  .screen{max-width:350px}
+}

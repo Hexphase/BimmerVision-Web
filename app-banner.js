@@ -19,7 +19,7 @@
     label: 'App Store',
     devices: 'iPhone &amp; iPad',
     store: 'App Store',
-    action: 'Download',
+    action: 'Get iOS app',
     href: 'https://apps.apple.com/app/id6839821631'
   };
   const dismissed = () => {
