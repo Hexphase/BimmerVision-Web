@@ -5,6 +5,11 @@ const HELP='Use current Chrome or Edge, allow Local network access, and keep the
 const abortError=()=>new DOMException('Connection cancelled.','AbortError');
 function key(base){return 'bimmervision.car.session:'+base;}
 function storage(action,base,value){try{return globalThis.sessionStorage[action](key(base),value);}catch{return null;}}
+// Keep only the last opted-in origin alongside the browser's existing tab session.
+const resumeKey='bimmervision.car.lastOrigin';
+function resumeTarget(action,value){
+  try{return globalThis.sessionStorage[action](resumeKey,value);}catch{return null;}
+}
 function parseInput(value){
   if(typeof value!=='string'||!value.trim())throw new Error('Enter the private car IP address or scan its Connect QR code.');
   const raw=value.trim();if(/[\\\s\u0000-\u001f\u007f]/.test(raw))throw new Error('Invalid car address.');
@@ -25,21 +30,47 @@ function parseInput(value){
 class RemoteSource{
   constructor(baseUrl){this.kind='car';this.name='Car · '+new URL(baseUrl).hostname;this.readOnly=false;this.baseUrl=baseUrl;this._requests=new Set();this._closed=false;this._token='';this._csrf='';}
   static parseInput(value){return parseInput(value);}
-  static async connect(input,{code,signal,onProgress}={}){
+  static savedOrigin(){
+    const base=resumeTarget('getItem');
+    if(!base)return null;
+    try{
+      const saved=JSON.parse(storage('getItem',base));
+      if(parseInput(base).baseUrl===base && typeof saved?.token==='string' &&
+        saved.token.length>0 && saved.token.length<=4096 && !/[\r\n]/.test(saved.token))return base;
+    }catch{}
+    resumeTarget('removeItem');
+    return null;
+  }
+  static stopResuming(){resumeTarget('removeItem');}
+  setAutoResume(enabled){
+    if(enabled && !this._closed && !this.backupClipIds)resumeTarget('setItem',this.baseUrl);
+    else RemoteSource.stopResuming();
+  }
+  static async connect(input,{code,signal,onProgress,resumeOnly=false}={}){
     const parsed=parseInput(input);const source=new RemoteSource(parsed.baseUrl);
     const progress=text=>{if(onProgress)onProgress(text);};
     try{
       if(signal?.aborted)throw abortError();
       const explicitCode=String(code||parsed.code||'').trim();
+      if(resumeOnly && (explicitCode || input!==parsed.baseUrl || input!==RemoteSource.savedOrigin()))
+        throw new Error('A fresh pairing is required.');
       let saved;if(!explicitCode)try{saved=JSON.parse(storage('getItem',source.baseUrl)||'null');}catch{}
       if(saved&&typeof saved.token==='string'&&saved.token.length<=4096&&saved.token){
         source._token=saved.token;source._csrf=typeof saved.csrf==='string'?saved.csrf:'';progress('Checking saved car session…');
-        const response=await source.fetch('/api/v1/recordings',{signal,timeoutMs:15000});
-        if(response.ok){await response.arrayBuffer();if(signal?.aborted)throw abortError();return source;}
+        const response=await source.fetch('/api/v1/recordings',{signal,timeoutMs:resumeOnly?5000:15000});
+        if(response.ok){
+          const body=await response.arrayBuffer();
+          if(signal?.aborted)throw abortError();
+          // The library opens immediately on setSource. Avoid a second full list transfer.
+          if(resumeOnly)source._initialList={body,expires:Date.now()+5000};
+          return source;
+        }
         await response.body?.cancel();
-        if(response.status!==401&&response.status!==403)throw new Error('The car could not validate the saved session. '+HELP);
+        if(signal?.aborted)throw abortError();
+        if(response.status!==401&&response.status!==403&&!(resumeOnly&&response.status===409))throw new Error('The car could not validate the saved session. '+HELP);
         source._token='';source._csrf='';storage('removeItem',source.baseUrl);
       }
+      if(resumeOnly)throw new Error('Open Connect Phone to pair again.');
       const pairingCode=String(code||parsed.code||'').trim();if(!/^\d{8}$/.test(pairingCode))throw new Error('Enter the 8-digit code on the car Connect screen. If it was already used, reopen Connect for a new code.');
       progress('Pairing with the car…');
       const response=await source._request('/api/v1/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:pairingCode,clientId:globalThis.crypto.randomUUID()}),signal,timeoutMs:15000},false);
@@ -53,10 +84,23 @@ class RemoteSource{
         source.backupClipIds=Object.freeze(ids.map(id=>id.toLowerCase()));
       }
       if(signal?.aborted||source._closed)throw abortError();
+      // A new pairing (including a restricted backup handoff) replaces the prior grant.
+      if(source.baseUrl===resumeTarget('getItem'))resumeTarget('removeItem');
       source._token=data.token;source._csrf=data.csrf;storage('setItem',source.baseUrl,JSON.stringify({token:data.token,csrf:data.csrf}));return source;
     }catch(error){source.close();throw error;}
   }
-  fetch(path,options={}){return this._request(path,options,true);}
+  fetch(path,options={}){
+    if(this._initialList){
+      const initial=this._initialList;
+      const read=(options.method||'GET')==='GET';
+      if(!read||path==='/api/v1/recordings'||Date.now()>=initial.expires)this._initialList=null;
+      if(read&&path==='/api/v1/recordings'&&Date.now()<initial.expires&&
+         !this._closed&&!options.signal?.aborted&&!options.headers){
+        return Promise.resolve(new Response(initial.body,{headers:{'Content-Type':'application/json'}}));
+      }
+    }
+    return this._request(path,options,true);
+  }
   async _request(path,options,authenticated){
     if(this._closed||options.signal?.aborted)throw abortError();
     if(typeof path!=='string'||!/^\/api\/v1\/[a-z0-9_-]+(?:[/?]|$)/i.test(path)||/[\\\u0000-\u0020\u007f#]/.test(path)||/%(?:2e|2f|5c)/i.test(path)||path.split(/[/?]/).includes('..'))throw new Error('Only relative car API routes are allowed.');
@@ -84,7 +128,7 @@ class RemoteSource{
       return new Response(body,{status:response.status,statusText:response.statusText,headers:response.headers});
     }catch(error){cleanup();if(controller.signal.aborted)throw controller.signal.reason||abortError();throw new Error('Cannot reach the car. '+HELP);}
   }
-  close(){if(this._closed)return;this._closed=true;for(const controller of [...this._requests])controller.abort(abortError());}
+  close(){if(this._closed)return;this._closed=true;this._initialList=null;for(const controller of [...this._requests])controller.abort(abortError());}
 }
 return RemoteSource;
 });

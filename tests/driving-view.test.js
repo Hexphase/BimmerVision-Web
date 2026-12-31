@@ -143,3 +143,19 @@ test('Drive shows lead data without duplicating the status bar or adding estimat
  for(const id of ['blinkerLeft','blinkerRight','brakePedalCard'])assert.ok(html.includes('id="'+id+'"'));
  assert.match(html,/class="driving-readout">\s*<span class="driving-distance"><\/span>\s*<div class="vehicle-indicators"/);
 });
+test('Driving View accepts a GPS-only track but rejects limited or single-point metadata',async()=>{
+ const tracks=[];
+ const view=new BVDrivingView(panel(),async()=>({createDrivingScene:async(_,data)=>{
+  tracks.push(data.gps);
+  return {dispose(){},setTime(){return {}}};
+ }}));
+ view.allowGPSOnly=true;
+ const gps=[{t:0,lat:40,lon:-75},{t:1,lat:40.0001,lon:-75}];
+ const load=(gps,limited)=>view.load({perception:{finish:()=>({frames:[],gps,limited})}},{});
+ await load(gps,false);
+ assert.ok(view.scene);
+ await load(gps,true);
+ await load(gps.slice(0,1),false);
+ assert.deepEqual(tracks,[gps]);
+ assert.equal(view.panel.dataset.state,'unavailable');
+});

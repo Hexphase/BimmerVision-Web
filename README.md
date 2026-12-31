@@ -2,7 +2,7 @@
 
 [Install BimmerVision in your BMW](https://bimmervision.app/install/) · [Detailed compatibility](https://bimmervision.app/#compatibility)
 
-## The mobile apps are live
+## iPhone, iPad and Android beta
 
 Replay all four cameras in sync, follow your route and save clips to your phone or tablet.
 
@@ -14,6 +14,10 @@ Replay all four cameras in sync, follow your route and save clips to your phone 
 [Open the web player](https://bimmervision.app/player.html) · [Read the owner’s guide](https://bimmervision.app/wiki/) · [Download the vehicle recorder](https://github.com/Hexphase/BimmerVision/releases/latest)
 
 Use BimmerVision with an authorized, compatible vehicle and the separately installed recorder. Review footage while parked.
+
+Select the covered car on Home to save a model, year, name and paint in this browser. The Garage is independent of pairing. On trusted Wi-Fi you can opt into automatic reconnect for the current tab while the paired session is valid. USB and Google Drive scans show progress as soon as a total is available.
+
+[Mobile and web updates](https://bimmervision.app/mobile/#updates) · [Automatic connection setup](https://bimmervision.app/wiki/#phone)
 
 ## Driving View
 

@@ -178,21 +178,37 @@ body.mobile-redesign,
 #sourceScreen .home-header { padding: 0; margin: 0 0 18px; }
 #sourceScreen .home-header img { width: 178px; max-width: 100%; }
 
-.home-recordings-title {
-  margin: 0 0 14px;
-  padding: 8px 0;
-  background:
-    linear-gradient(90deg, transparent 62%, #14283b40),
-    url("assets/library-eye.svg") right center / min(44%, 180px) auto no-repeat;
-}
-
+.home-recordings-title { margin: 0 auto 10px; width: min(100%, 426px); }
+.home-recordings-title bv-garage { margin: 0; }
 .home-recordings-title h1 {
-  font: 800 clamp(28px, 8vw, 36px)/1.06 system-ui, sans-serif;
-  letter-spacing: -.04em;
-  text-transform: uppercase;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-
-.home-recordings-title p,
+#sourceScreen .resume-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.35;
+  cursor: pointer;
+  min-height: 44px;
+  margin: 12px 0;
+}
+#sourceScreen .resume-choice input {
+  accent-color: var(--bv-accent);
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+}
+.scan-meter { display: flex; gap: 14px; align-items: center; }
+#scanProgress { accent-color: var(--bv-accent); min-width: 0; flex: 1; height: 18px; }
+#scanPercent { font-size: 24px; font-variant-numeric: tabular-nums; }
+#scanPercent:empty { display: none; }
 .home-bmw-heading p { margin: 4px 0 0; color: var(--bv-muted); }
 .home-bmw {
   padding: 14px;
@@ -707,8 +723,6 @@ body.mobile-redesign[data-screen="playback"] .app-shell {
   background-color: var(--bv-dashboard-canvas);
 }
 #sourceScreen .home-header { height: 44px; margin-bottom: 12px; }
-#sourceScreen .home-recordings-title h1 { margin: 0; font: 800 clamp(28px, 8vw, 36px)/1.06 system-ui, sans-serif; letter-spacing: -.04em; }
-#sourceScreen .home-recordings-title { margin-bottom: 12px; background-size: auto, min(34%, 115px) auto; }
 #sourceScreen #welcomeIntro .dashboard-actions {
   grid-template-rows: none;
   grid-auto-rows: auto;

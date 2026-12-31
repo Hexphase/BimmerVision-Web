@@ -1,4 +1,4 @@
-/* Source selection is a user gesture; no recording access happens on page load. */
+/* Only an opted-in, previously paired tab session can resume on entry. */
 document.addEventListener('DOMContentLoaded',()=>{
  const account=window.BVGoogleDriveAccount;
  const manager=window.BVSourceManager,screen=document.getElementById('sourceScreen'),shell=document.querySelector('.app-shell');
@@ -10,6 +10,65 @@ document.addEventListener('DOMContentLoaded',()=>{
  let googleBusyButton=null;
  let googleIdleLabel;
  const buttons=['openUsbBtn','connectCarBtn','scanQrBtn','uploadQrBtn','connectGoogleDriveBtn','changeGoogleDriveAccountBtn'].map(id=>document.getElementById(id));
+ // This is independent of manual source work. Never steal focus or replace a library.
+ const autoChoice=document.getElementById('pairAutoResume');
+ const autoSetting=document.getElementById('connectionAutoResume');
+ const homeStatus=document.getElementById('homeBmwStatus');
+ const stopAuto=document.getElementById('stopAutoResume');
+ const onHome=()=>!location.hash||location.hash==='#home';
+ let probe=null,retryTimer,delay=3000;
+ stopAuto.addEventListener('click',()=>{
+  stopResume();
+  BVRemoteSource.stopResuming();
+  autoChoice.checked=false;
+  document.getElementById('homeAllDrives').focus();
+ });
+ function stopResume(){
+  stopAuto.hidden=true;
+  if(!probe && !retryTimer)return;
+  clearTimeout(retryTimer);retryTimer=null;
+  probe?.abort();probe=null;
+  if(!manager.source)homeStatus.textContent='Disconnected';
+ }
+ async function resumeBMW(){
+  const origin=BVRemoteSource.savedOrigin?.();
+  if(!origin||probe||work||scanner||scanAbort||manager.source||screen.hidden||
+     document.hidden||usbDialog.open||!onHome()||document.querySelector('dialog[open]')?.open)return;
+  stopAuto.hidden=false;
+  const attempt=probe=new AbortController();
+  homeStatus.textContent='Looking for your saved BMW…';
+  try{
+   const car=await BVRemoteSource.connect(origin,{resumeOnly:true,signal:attempt.signal});
+   if(attempt!==probe||work||manager.source||document.hidden||screen.hidden||
+      !onHome()||usbDialog.open||origin!==BVRemoteSource.savedOrigin()){
+    car.close();if(attempt===probe)stopResume();return;
+   }
+   probe=null;
+   manager.setSource(car);
+   back.hidden=false;
+  }catch{
+   if(attempt!==probe)return;
+   if(!BVRemoteSource.savedOrigin()){
+    stopResume();
+    homeStatus.textContent='Session expired. Connect again.';
+    return;
+   }
+   homeStatus.textContent='Waiting for BMW Wi-Fi';
+   clearTimeout(retryTimer);
+   retryTimer=setTimeout(resumeBMW,delay);
+   delay=Math.min(delay*2,60000);
+  }finally{if(probe===attempt)probe=null;}
+ }
+ function onReturn(){
+  stopResume();
+  if(!document.hidden){delay=3000;resumeBMW();}
+ }
+ autoSetting.addEventListener('change',()=>{
+  if(manager.source?.kind==='car'){
+   autoChoice.checked=autoSetting.checked;
+   manager.source.setAutoResume?.(autoChoice.checked);
+  }
+ });
  function message(text){progress.textContent=text||'';}
  function failure(reason){error.textContent=reason?.message||String(reason);error.hidden=false;}
  function stopScanner(){scanAbort?.abort();scanAbort=null;scanner?.();scanner=null;camera.hidden=true;}
@@ -17,8 +76,24 @@ document.addEventListener('DOMContentLoaded',()=>{
  function googleBusy(button,text){if(!googleBusyButton)googleIdleLabel=button.textContent||'Connect Google Drive';googleBusyButton=button;button.textContent=text;button.setAttribute?.('aria-busy','true');driveStatus.textContent=text;}
  let scanTimer;
  const scanPanel=document.getElementById('usbScan'), scanCount=document.getElementById('usbScanCount');
+ const bar=document.getElementById('scanProgress'),percentage=document.getElementById('scanPercent');
+ let scanningDrive=false;
+ function showProgress(completed,total){
+  if(!Number.isFinite(completed)||!(total>0)){
+   bar.removeAttribute?.('value');percentage.textContent='';return;
+  }
+  const value=Math.max(0,Math.min(100,Math.floor(100*completed/total)));
+  bar.value=value;percentage.textContent=value+'%';
+ }
+ function openScan(drive,detail){
+  scanningDrive=drive;
+  document.getElementById('usbScanTitle').textContent=drive?'Opening Google Drive':'Opening USB recordings';
+  document.getElementById('scanHelp').textContent=drive?'Checking your recording folders.':'Keep your drive connected.';
+  scanCount.textContent=detail;showProgress();
+  scanPanel.showModal();
+ }
  function closeScan(){clearTimeout(scanTimer);if(scanPanel.open)scanPanel.close();}
- function stopWork(){closeScan();clearGoogleBusy();epoch++;work?.abort();work=null;stopScanner();buttons.forEach(b=>b.disabled=false);cancel.hidden=true;message('');}
+ function stopWork(){stopResume();closeScan();clearGoogleBusy();epoch++;work?.abort();work=null;stopScanner();buttons.forEach(b=>b.disabled=false);cancel.hidden=true;message('');}
  function startWork(text){stopWork();work=new AbortController();buttons.forEach(b=>b.disabled=true);error.hidden=true;cancel.hidden=false;message(text);return {token:epoch,signal:work.signal};}
  function show(){closeUsb();stopWork();window.player?.pause();shell.hidden=true;shell.inert=true;screen.hidden=false;back.hidden=!manager.source;document.getElementById('openUsbBtn').focus();}
  function hide(){closeUsb();stopWork();screen.hidden=true;shell.hidden=false;shell.inert=false;const button=document.getElementById('changeSourceBtn'),menu=button.closest?.('details');(button.hidden?document.getElementById('recordingsPageTitle'):menu&&!menu.open?menu.querySelector('summary'):button).focus();}
@@ -63,7 +138,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     account.set(client,about.user);
     return;
    }
-   const source=await BVGoogleDriveSource.fromClient(client,{signal:job.signal,closeClient:false});
+   openScan(true,'Finding recordings…');
+   const source=await BVGoogleDriveSource.fromClient(client,{signal:job.signal,closeClient:false,
+    onProgress:({completed,total,message})=>{
+     if(job.token!==epoch)return;
+     scanCount.textContent=message;
+     showProgress(completed,total);
+    }});
    if(job.token!==epoch){source.close();if(!reusable)client.close();return;}
    if(!reusable)account.set(client,source.account);
    chosen(source);
@@ -75,7 +156,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!window.BVDashboard)show();
   back.hidden=true;driveStatus.textContent='Disconnected. Your Google Drive session has been removed from this page.';driveDisconnect.hidden=true;driveChange.hidden=true;
  });
- document.getElementById('changeSourceBtn').addEventListener('click',show);back.addEventListener('click',hide);cancel.addEventListener('click',()=>{const signingIn=!!googleBusyButton;stopWork();if(signingIn)driveStatus.textContent='Google connection cancelled. You can try again.';});
+ document.getElementById('changeSourceBtn').addEventListener('click',show);back.addEventListener('click',hide);
+ function cancelWork(){
+  const signingIn=!!googleBusyButton;
+  stopWork();
+  if(signingIn)driveStatus.textContent='Google connection cancelled. You can try again.';
+ }
+ cancel.addEventListener('click',cancelWork);
  const pickerStatus=document.getElementById('usbPickerStatus');
  const fileHint='For one recording, select manifest.json and capture.bvr together in the same folder.';
  const nav=window.navigator;
@@ -189,10 +276,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(folders.length)return scanFiles([],folders[0]);
   return readSelection(Array.from(data.files),false);
  });
- function cancelScan(){stopWork();usbOpen.focus();}
+ function cancelScan(){
+  if(scanningDrive){cancelWork();driveConnect.focus();}
+  else{stopWork();usbOpen.focus();}
+ }
  scanPanel.addEventListener('cancel',event=>{event.preventDefault();cancelScan();});
  document.getElementById('cancelUsbScan').addEventListener('click',cancelScan);
  usbOpen.addEventListener('click',()=>{
+  stopResume();
   document.getElementById('resumeUsb').hidden=manager.source?.kind!=='usb';
   pickerStatus.textContent=ios?storageHint:rootHint;
   usbDialog.showModal();
@@ -212,6 +303,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const onProgress=({phase,completed,total,found})=>{
    if(job.token!==epoch||phase==='route')return;
    watchDrive();
+   showProgress(completed,total);
    scanCount.textContent=total==null?'Looking for recordings…':phase==='catalog'
     ? 'Checked '+completed+' of '+total+' folders · '+found+' found'
     : 'Checked '+completed+' of '+total+' files';
@@ -222,7 +314,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!usbDialog.open)usbDialog.showModal();
   }
   try{
-   scanPanel.showModal();
+   openScan(false,scanCount.textContent);
    watchDrive();
    const options={signal:job.signal,onProgress};
    const source=await (directory?BVLocalSource.fromDroppedFolder(directory,options):BVLocalSource.fromFiles(files,options));
@@ -243,7 +335,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    const parsed=BVRemoteSource.parseInput(address.value);const pairingCode=code.value.trim()||parsed.code;
    const fallback=document.getElementById('carFallbackLink');fallback.href=parsed.baseUrl+'/'+(fragmentHandoff?'':'?'+new URLSearchParams(pairingCode?{code:pairingCode}:{}));document.getElementById('carFallback').hidden=false;
-   const source=await BVRemoteSource.connect(address.value,{code:pairingCode,signal:job.signal,onProgress:text=>{if(job.token===epoch)message(text);}});if(job.token!==epoch){source.close();return;}chosen(source);
+   const source=await BVRemoteSource.connect(address.value,{code:pairingCode,signal:job.signal,onProgress:text=>{if(job.token===epoch)message(text);}});if(job.token!==epoch){source.close();return;}
+   if(!fragmentHandoff&&!source.backupClipIds)source.setAutoResume?.(autoChoice.checked);
+   code.value='';address.value=parsed.baseUrl;
+   chosen(source);
   }catch(e){if(job.token===epoch&&e.name!=='AbortError'){stopWork();failure(e);}}
  }
  document.getElementById('carConnectForm').addEventListener('submit',e=>{e.preventDefault();connect();});
@@ -260,7 +355,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.getElementById('stopQrBtn').addEventListener('click',stopScanner);
  window.addEventListener('pagehide',event=>{stopWork();if(!event.persisted){manager.source?.close();account.clear();}});
  function updateDriveStatus(){driveDisconnect.hidden=!account.client;driveChange.hidden=!account.client;driveStatus.textContent=account.client?'Connected · '+(account.user?.emailAddress||account.user?.displayName||'Google Drive'):'Google Drive is disconnected.';}
- account.subscribe(updateDriveStatus);manager.subscribe(source=>{updateSourceAccess(source);if(source.kind!=='car')document.getElementById('phoneBackupInstructions').hidden=true;updateDriveStatus();});
+ account.subscribe(updateDriveStatus);manager.subscribe(source=>{stopResume();updateSourceAccess(source);
+  if(source.kind==='car')autoSetting.checked=!!source.baseUrl&&source.baseUrl===BVRemoteSource.savedOrigin?.();
+  if(source.kind!=='car')document.getElementById('phoneBackupInstructions').hidden=true;updateDriveStatus();});
+ autoChoice.checked=!!BVRemoteSource.savedOrigin?.();
  let handoff;try{handoff=BVCarHandoff.consume(location,history);}catch(e){failure(e);return;}
  if(handoff){address.value=handoff.address;code.value=handoff.code;connect({fragmentHandoff:true}).then(async()=>{
    code.value='';if(manager.source?.kind!=='car')return;
@@ -278,5 +376,9 @@ document.addEventListener('DOMContentLoaded',()=>{
    }
   });return;}
  const params=new URLSearchParams(location.search);const supplied=params.get('car')||params.get('address');
- if(supplied){document.getElementById('manualPairing').open=true;try{fillQr(supplied);if(params.get('code'))code.value=params.get('code');}catch(e){failure(e);}history.replaceState({},'',location.pathname+location.hash);}
+ if(supplied){document.getElementById('manualPairing').open=true;try{fillQr(supplied);if(params.get('code'))code.value=params.get('code');}catch(e){failure(e);}history.replaceState({},'',location.pathname+location.hash);return;}
+ window.addEventListener('visibilitychange',onReturn);
+ window.addEventListener('online',onReturn);
+ window.addEventListener('pageshow',event=>{if(event.persisted)onReturn();});
+ resumeBMW();
 });

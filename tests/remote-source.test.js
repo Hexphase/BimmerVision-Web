@@ -34,3 +34,36 @@ test('pair response rejects malformed or duplicate handoff selection before savi
   assert.equal(global.sessionStorage.getItem('bimmervision.car.session:http://10.0.0.2:8765'),null);
  }
 });
+
+test('reconnect only uses the explicit tab selection, never replays a pairing code, and clears rejected sessions', async()=>{
+ const requests=[];
+ global.fetch=async (url,opts)=>{
+  requests.push([url,opts.method||'GET']);
+  return url.endsWith('/pair')?Response.json({token:'test',csrf:'test'}):new Response(null,{status:403});
+ };
+ assert.equal(Remote.savedOrigin(),null);
+ const car=await Remote.connect('10.0.0.2',{code:'12345678'});
+ assert.equal(Remote.savedOrigin(),null);
+ car.setAutoResume(true);
+ assert.equal(Remote.savedOrigin(),car.baseUrl);
+ car.setAutoResume(false);
+ assert.equal(Remote.savedOrigin(),null);
+ car.setAutoResume(true);
+ await assert.rejects(Remote.connect(car.baseUrl+'/?code=12345678',{resumeOnly:true}));
+ await assert.rejects(Remote.connect(car.baseUrl,{resumeOnly:true}));
+ assert.equal(Remote.savedOrigin(),null);
+ assert.deepEqual(requests,[[car.baseUrl+'/api/v1/pair','POST'],[car.baseUrl+'/api/v1/recordings','GET']]);
+});
+test('resuming a session reuses the validated catalog once and refreshes on the next request',async()=>{
+ let reads=0;
+ global.fetch=async url=>url.endsWith('/pair')?Response.json({token:'test',csrf:'test'}):Response.json({recordings:[],reads:++reads});
+ const car=await Remote.connect('10.0.0.2',{code:'12345678'});
+ car.setAutoResume(true);
+ const resumed=await Remote.connect(car.baseUrl,{resumeOnly:true});
+ assert.equal(reads,1);
+ for(const expected of [1,2]){
+  const response=await resumed.fetch('/api/v1/recordings');
+  assert.equal((await response.json()).reads,expected);
+ }
+ resumed.close();
+});

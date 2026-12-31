@@ -47,8 +47,13 @@ async function fromClient(client,{signal,onProgress=()=>{},closeClient=true}={})
  const close=()=>{closed=true;controller.abort(abort());signal?.removeEventListener('abort',cancel);recordings.clear();if(closeClient)client.close();};
  try{check();const account=await client.about({signal:controller.signal});check();const files=await client.listRecordings({signal:controller.signal}),groups=new Map();
   for(const file of files){if(!ID.test(file.id)||!['manifest.json','capture.bvr','mapping.json'].includes(file.name)||!Array.isArray(file.parents)||file.parents.length!==1||!ID.test(file.parents[0])||!/^[a-f0-9]{64}$/.test(file.appProperties?.bimmervision||''))continue;const parent=file.parents[0];if(!groups.has(parent))groups.set(parent,new Map());const group=groups.get(parent);if(group.has(file.name))group.set(file.name,null);else group.set(file.name,file);}
+  // Count only complete candidates, so skipped folders cannot leave the meter short.
+  for(const [parent,group] of groups){
+   const manifest=group.get('manifest.json');
+   if(!manifest||!group.get('capture.bvr')||Number(manifest.size)>MAX_JSON)groups.delete(parent);
+  }
   let n=0;const duplicateIds=new Set();
-  for(const group of groups.values()){check();const mf=group.get('manifest.json'),capture=group.get('capture.bvr');if(!mf||!capture||Number(mf.size)>MAX_JSON)continue;
+  for(const group of groups.values()){check();const mf=group.get('manifest.json'),capture=group.get('capture.bvr');
    try{const manifest=await bounded(await client.read(mf.id,{signal:controller.signal}));check();if(!manifest||!UUID.test(manifest.id)||manifest.complete!==true||manifest.schemaVersion!==1||manifest.format!=='bvr1'||!Number.isSafeInteger(manifest.bytes)||manifest.bytes<16||manifest.bytes!==Number(capture.size))throw Error('Incomplete or invalid recording.');const key=manifest.id.toLowerCase();if(recordings.has(key)||duplicateIds.has(key)){recordings.delete(key);duplicateIds.add(key);throw Error('Duplicate recording ID.');}recordings.set(key,{manifest,files:group});}catch(e){check();warnings.push(e.message);}onProgress({completed:++n,total:groups.size,message:`Reading Google Drive library · ${n} of ${groups.size}…`});
   }
   const source = {kind:'drive',readOnly:true,name:'Google Drive',account:account.user||{},warnings,close,

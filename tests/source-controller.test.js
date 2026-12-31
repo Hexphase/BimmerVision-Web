@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-function setup({navigator,qrStart,directoryPicker,driveClient,driveSource,handoffHash,remoteConnect,groupDrives}={}){
+function setup({navigator,qrStart,directoryPicker,driveClient,driveSource,handoffHash,remoteConnect,groupDrives,savedOrigin}={}){
  const nodes={};function node(id){return nodes[id]||(nodes[id]={id,cloneNode(){delete nodes[id];return node(id);},replaceWith(){},disabled:false,hidden:false,files:[],value:'',listeners:{},addEventListener(n,f){this.listeners[n]=f;},focus(){},click(){this.clicked=(this.clicked||0)+1;},showModal(){this.open=true;},close(){this.open=false;}});}
  const windowListeners={};let load,options,paused=0,cancelled=0,closed=0;const source={kind:'usb',readOnly:true,name:'Drive',fetch:()=>{assert.equal(options.signal.aborted,false);},close(){closed++;}};
  const manager={source:null,setSource(s){if(this.source!==s)this.source?.close?.();this.source=s;this.listener?.(s);},subscribe(f){this.listener=f;}};
  const document={body:{dataset:{}},getElementById:node,querySelector:()=>node('shell'),addEventListener:(event,f)=>{load=f;}};
  const window={navigator,BVGoogleDriveAccount:new(require('../google-drive-backup').DriveAccount)(),BV_GOOGLE_DRIVE_CONFIG:{clientId:'test.apps.googleusercontent.com'},showDirectoryPicker:directoryPicker,BVSourceManager:manager,player:{pause:()=>paused++,cancelLoad:()=>cancelled++},addEventListener:(n,f)=>{windowListeners[n]=f;},dispatchEvent(){}};
- const sandbox={setTimeout,clearTimeout,Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromDroppedFolder:async(dir,o)=>{options=o;return source;},fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
+ const sandbox={setTimeout,clearTimeout,Response,DriveGrouper:{group:groupDrives||(()=>[])},history:{replaceState(){}},BVRemoteSource:{parseInput:require('../remote-source').parseInput,connect:remoteConnect,savedOrigin:()=>savedOrigin},BVCarHandoff:require('../car-handoff'),BVGoogleDriveClient:driveClient,BVGoogleDriveSource:driveSource,BVQRScanner:{start:qrStart},DOMException,document,window,AbortController,Event,URLSearchParams,location:{search:'',pathname:'/',hash:handoffHash||'',origin:'https://bimmervision.app'},BVLocalSource:{fromDroppedFolder:async(dir,o)=>{options=o;return source;},fromFiles:async(files,o)=>{options=o;return source;},fromDirectoryHandle:async(handle,o)=>{options=o;return source;}},console};
  vm.runInNewContext(fs.readFileSync(require.resolve('../source-controller'),'utf8'),sandbox);load();return {node,manager,source,window,windowListeners,options:()=>options,counts:()=>({paused,cancelled,closed})};
 }
 test('accepting a USB source leaves its cancellation signal live while showing the player',async()=>{const s=setup();s.node('usbFolderInput').files=[{}];await s.node('usbFolderInput').listeners.change();assert.equal(s.manager.source,s.source);assert.equal(s.options().signal.aborted,false);assert.equal(s.node('sourceScreen').hidden,true);assert.equal(s.node('shell').hidden,false);s.source.fetch();});
@@ -40,6 +40,7 @@ test('USB scan has visible progress, cancels without a late selection and can re
  assert.equal(s.node('usbScan').open,true);
  s.options().onProgress({phase:'catalog',completed:1,total:3,found:1});
  assert.match(s.node('usbScanCount').textContent,/1 of 3/);
+ assert.equal(s.node('scanProgress').value,33);
  s.node('cancelUsbScan').listeners.click();
  await pending;
  assert.equal(s.node('usbScan').open,false);
@@ -161,4 +162,55 @@ test('root button retries with a fresh folder picker and ignores the previous re
  second.files=[{}];
  await second.listeners.change();
  assert.equal(s.manager.source,s.source);
+});
+
+test('on entry only a saved tab session reconnects and Home stays visible', async()=>{
+ const calls=[],car={kind:'car',readOnly:false,close(){}};
+ const s=setup({savedOrigin:'https://10.0.0.2:8766',remoteConnect:async(origin,options)=>{
+  calls.push([origin,options.resumeOnly,options.code]);return car;
+ }});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,[['https://10.0.0.2:8766',true,undefined]]);
+ assert.equal(s.manager.source,car);
+ assert.equal(s.node('sourceScreen').hidden,false);
+ assert.equal(s.node('carCode').value,'');
+});
+
+test('choosing USB stops an in-flight resume and ignores a late BMW response',async()=>{
+ let finish,closed=false,signal;
+ const s=setup({savedOrigin:'https://10.0.0.2:8766',remoteConnect:(_,o)=>new Promise(resolve=>{signal=o.signal;finish=resolve;})});
+ s.node('openUsbBtn').listeners.click();
+ assert.equal(signal.aborted,true);
+ s.node('usbFolderInput').files=[{}];await s.node('usbFolderInput').listeners.change();
+ finish({kind:'car',close(){closed=true;}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(closed,true);
+ assert.equal(s.manager.source,s.source);
+});
+
+test('Drive shows determinate progress and cancel leaves the previous source open',async()=>{
+ let finish,closed=false;
+ const s=setup({driveClient:{connect:async()=>({close(){}})},driveSource:{fromClient:(_,o)=>new Promise(resolve=>{
+  o.onProgress({completed:2,total:5,message:'Reading Google Drive library'});finish=resolve;
+ })}});
+ s.manager.source=s.source;
+ const pending=s.node('connectGoogleDriveBtn').listeners.click();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(s.node('usbScan').open,true);
+ assert.match(s.node('usbScanTitle').textContent,/Google Drive/);
+ assert.equal(s.node('scanProgress').value,40);
+ s.node('cancelUsbScan').listeners.click();
+ finish({kind:'drive',close(){closed=true;}});
+ await pending;
+ assert.equal(closed,true);assert.equal(s.node('usbScan').open,false);
+ assert.equal(s.manager.source,s.source);
+});
+test('the Home URL also resumes while a Google Drive deep link stays in control',async()=>{
+ const options={savedOrigin:'http://10.0.0.2:8765',remoteConnect:async origin=>({kind:'car',baseUrl:origin,close(){}})};
+ const home=setup({...options,handoffHash:'#home'});
+ const google=setup({...options,handoffHash:'#googleDriveConnection'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(home.manager.source?.kind,'car');
+ assert.equal(home.node('stopAutoResume').hidden,true);
+ assert.equal(google.manager.source,null);
 });
